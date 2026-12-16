@@ -1,106 +1,312 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  TextInput,
+} from 'react-native';
 import { useRouter } from 'expo-router';
-import { BRAND_COLORS } from '../constants/theme';
+import {
+  ScreenContainer,
+  Card,
+  Badge,
+  PrimaryButton,
+  StatTile,
+} from '../components/ui';
+import { useMobileApp } from '../context/MobileAppContext';
+import { useMobileTranslation } from '../hooks/useMobileTranslation';
+import type { SupportedLanguage } from '@skillbridge/shared';
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { palette, isDark, toggleTheme, jobs, freelancers, isAuthenticated, currentUser } = useMobileApp();
+  const { language, setLanguage, t } = useMobileTranslation();
+  const [searchQuery, setSearchQuery] = React.useState('');
+
+  const cycleLanguage = () => {
+    const order: SupportedLanguage[] = ['en', 'hi', 'es', 'fr', 'de'];
+    const next = order[(order.indexOf(language) + 1) % order.length];
+    setLanguage(next);
+  };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.logoBadge}>
-          <Text style={styles.logoText}>SB</Text>
+    <ScreenContainer>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: palette.background }}
+        contentContainerStyle={styles.content}
+      >
+        {/* Clean Mobile Public Navbar */}
+        <View style={[styles.topNav, { borderBottomColor: palette.border }]}>
+          <View style={styles.brandRow}>
+            <View style={[styles.logoBadge, { backgroundColor: palette.primary }]}>
+              <Text style={styles.logoText}>SB</Text>
+            </View>
+            <Text style={[styles.brandName, { color: palette.text }]}>
+              Skill<Text style={{ color: palette.primary }}>Bridge</Text>
+            </Text>
+          </View>
+
+          <View style={styles.navActions}>
+            <TouchableOpacity
+              onPress={cycleLanguage}
+              style={[styles.iconPill, { backgroundColor: palette.cardAlt, borderColor: palette.border }]}
+            >
+              <Text style={{ fontSize: 11, fontWeight: '800', color: palette.text }}>{language.toUpperCase()}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={toggleTheme}
+              style={[styles.iconPill, { backgroundColor: palette.cardAlt, borderColor: palette.border }]}
+            >
+              <Text style={{ fontSize: 12 }}>{isDark ? '☀️' : '🌙'}</Text>
+            </TouchableOpacity>
+            {isAuthenticated ? (
+              <TouchableOpacity
+                onPress={() =>
+                  router.push(
+                    currentUser.role === 'CLIENT'
+                      ? '/(client)'
+                      : currentUser.role === 'ADMIN'
+                      ? '/(admin)'
+                      : '/(freelancer)'
+                  )
+                }
+                style={[styles.navBtnPrimary, { backgroundColor: palette.primary }]}
+              >
+                <Text style={styles.navBtnPrimaryText}>{t('nav.dashboard')} →</Text>
+              </TouchableOpacity>
+            ) : (
+              <>
+                <TouchableOpacity
+                  onPress={() => router.push('/(auth)/login')}
+                  style={[styles.navBtnOutline, { borderColor: palette.border, backgroundColor: palette.card }]}
+                >
+                  <Text style={[styles.navBtnOutlineText, { color: palette.text }]}>{t('nav.login')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => router.push('/(auth)/register')}
+                  style={[styles.navBtnPrimary, { backgroundColor: palette.primary }]}
+                >
+                  <Text style={styles.navBtnPrimaryText}>{t('nav.signUp')}</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
         </View>
 
-        <Text style={styles.title}>
-          Skill<Text style={{ color: BRAND_COLORS.primary }}>Bridge</Text>
-        </Text>
-        <Text style={styles.tagline}>Where Talent Meets Opportunity</Text>
-        <Text style={styles.description}>
-          AI-powered freelancing and talent marketplace connecting verified professionals with leading
-          clients.
-        </Text>
+        {/* Hero Section */}
+        <Card style={{ backgroundColor: palette.primary, borderColor: palette.primary, padding: 20 }}>
+          <Badge label={t('hero.badge')} tone="secondary" />
+          <Text style={styles.heroTitle}>
+            {t('hero.titleStart')} {t('hero.titleHighlight')}
+          </Text>
+          <Text style={styles.heroSub}>{t('hero.subtitle')}</Text>
+          <View style={styles.heroBtnRow}>
+            <TouchableOpacity
+              onPress={() => router.push('/(public)/projects')}
+              style={styles.heroWhiteBtn}
+            >
+              <Text style={{ color: palette.primary, fontWeight: '800', fontSize: 13 }}>
+                {t('hero.findWork')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => router.push('/(public)/freelancers')}
+              style={styles.heroGlassBtn}
+            >
+              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>
+                {t('hero.hireTalent')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </Card>
 
-        <View style={styles.actions}>
+        {/* Marketplace Quick Search */}
+        <Card>
+          <Text style={[styles.cardHeading, { color: palette.text }]}>Search Marketplace</Text>
+          <View style={styles.searchRow}>
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="React Native, Spring Boot, AI..."
+              placeholderTextColor={palette.textMuted}
+              style={[
+                styles.searchInput,
+                { backgroundColor: palette.cardAlt, borderColor: palette.border, color: palette.text },
+              ]}
+            />
+            <PrimaryButton
+              label="Explore"
+              onPress={() =>
+                router.push({
+                  pathname: '/(public)/projects',
+                  params: searchQuery ? { q: searchQuery } : undefined,
+                })
+              }
+              style={{ paddingVertical: 10, paddingHorizontal: 14 }}
+            />
+          </View>
+        </Card>
+
+        {/* Live Platform Metrics */}
+        <View style={styles.row}>
+          <StatTile label="Freelancers" value="1,487+" accent={palette.primary} />
+          <StatTile label="Projects" value="314+" accent={palette.success} />
+          <StatTile label="Completed" value="840+" accent={palette.secondary} />
+        </View>
+
+        {/* Quick Navigation Directory */}
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: palette.text }]}>Explore Ecosystem</Text>
+        </View>
+        <View style={styles.gridTwo}>
           <TouchableOpacity
-            style={styles.primaryButton}
-            onPress={() => router.push('/(auth)/login')}
-            activeOpacity={0.8}
+            onPress={() => router.push('/(public)/projects')}
+            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
           >
-            <Text style={styles.primaryButtonText}>Get Started</Text>
+            <Badge label="Marketplace" tone="primary" />
+            <Text style={[styles.tileTitle, { color: palette.text }]}>Browse Open Projects</Text>
+            <Text style={{ fontSize: 12, color: palette.textMuted }}>{jobs.length} live roles available</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(public)/freelancers')}
+            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+          >
+            <Badge label="Talent" tone="secondary" />
+            <Text style={[styles.tileTitle, { color: palette.text }]}>Find Specialists</Text>
+            <Text style={{ fontSize: 12, color: palette.textMuted }}>{freelancers.length} verified profiles</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(public)/info?tab=how')}
+            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+          >
+            <Badge label="Workflow" tone="success" />
+            <Text style={[styles.tileTitle, { color: palette.text }]}>How It Works</Text>
+            <Text style={{ fontSize: 12, color: palette.textMuted }}>Escrow & AI matching guide</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(public)/info?tab=faq')}
+            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+          >
+            <Badge label="Support" tone="warning" />
+            <Text style={[styles.tileTitle, { color: palette.text }]}>About &amp; FAQ</Text>
+            <Text style={{ fontSize: 12, color: palette.textMuted }}>Team, security &amp; answers</Text>
           </TouchableOpacity>
         </View>
-      </View>
-    </SafeAreaView>
+
+        {/* Role Portal Shortcuts */}
+        <Card>
+          <Text style={[styles.cardHeading, { color: palette.text }]}>Role Portals</Text>
+          <Text style={{ fontSize: 12, color: palette.textMuted, marginBottom: 8 }}>
+            Sign in or register as Freelancer or Client to enter the full role-specific mobile workspace.
+          </Text>
+          <View style={styles.row}>
+            <PrimaryButton
+              label="Login"
+              variant="outline"
+              onPress={() => router.push('/(auth)/login')}
+              style={{ flex: 1 }}
+            />
+            <PrimaryButton
+              label="Create Account"
+              onPress={() => router.push('/(auth)/register')}
+              style={{ flex: 1 }}
+            />
+          </View>
+        </Card>
+      </ScrollView>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: BRAND_COLORS.background,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
+  content: { padding: 16, paddingBottom: 40, gap: 14 },
+  topNav: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
   },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: BRAND_COLORS.primary,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
   },
-  logoText: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: '800',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: BRAND_COLORS.text,
-    textAlign: 'center',
-  },
-  tagline: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: BRAND_COLORS.secondary,
-    marginTop: 6,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: 14,
-    color: BRAND_COLORS.textMuted,
-    textAlign: 'center',
-    marginTop: 14,
-    lineHeight: 22,
-    maxWidth: 300,
-  },
-  actions: {
-    width: '100%',
-    marginTop: 36,
-  },
-  primaryButton: {
-    backgroundColor: BRAND_COLORS.primary,
-    paddingVertical: 16,
-    borderRadius: 16,
+  logoText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  brandName: { fontSize: 18, fontWeight: '800' },
+  navActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconPill: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: 'center',
-    shadowColor: BRAND_COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
+    justifyContent: 'center',
   },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+  navBtnOutline: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
+  navBtnOutlineText: { fontSize: 12, fontWeight: '700' },
+  navBtnPrimary: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  navBtnPrimaryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  heroTitle: { fontSize: 24, fontWeight: '800', color: '#FFFFFF', marginTop: 10 },
+  heroSub: { fontSize: 13, color: '#E0E7FF', lineHeight: 19, marginTop: 6 },
+  heroBtnRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  heroWhiteBtn: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 11,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  heroGlassBtn: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    paddingVertical: 11,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  cardHeading: { fontSize: 15, fontWeight: '800' },
+  searchRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  searchInput: {
+    flex: 1,
+    height: 40,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    fontSize: 13,
+  },
+  row: { flexDirection: 'row', gap: 10 },
+  sectionHeader: { marginTop: 4 },
+  sectionTitle: { fontSize: 16, fontWeight: '800' },
+  gridTwo: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  navTile: {
+    width: '48%',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    gap: 6,
+  },
+  tileTitle: { fontSize: 14, fontWeight: '800' },
 });
-

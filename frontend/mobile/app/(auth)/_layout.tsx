@@ -1,17 +1,16 @@
+import React from 'react';
 import { Stack } from 'expo-router';
 
 export default function AuthLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: '#FFFFFF' },
-        headerTintColor: '#172033',
-        headerTitleStyle: { fontWeight: '700' },
-      }}
-    >
-      <Stack.Screen name="login" options={{ title: 'Log In' }} />
-      <Stack.Screen name="register" options={{ title: 'Create Account' }} />
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="login" />
+      <Stack.Screen name="register" />
+      <Stack.Screen name="register-freelancer" />
+      <Stack.Screen name="register-client" />
+      <Stack.Screen name="verify-email" />
+      <Stack.Screen name="forgot-password" />
+      <Stack.Screen name="onboarding" />
     </Stack>
   );
 }
-

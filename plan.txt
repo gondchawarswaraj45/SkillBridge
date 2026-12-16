@@ -1,0 +1,369 @@
+================================================================================
+SKILLBRIDGE — REMAINING FRONTEND TASKS & PRODUCTION HARDENING PLAN
+================================================================================
+Source Specification : C:\Users\Swaraj\Desktop\Final Year Project\SkillBridge\SkillBridge.docx
+Web Codebase         : C:\Users\Swaraj\Desktop\Final Year Project\SkillBridge\frontend\web
+Mobile Codebase      : C:\Users\Swaraj\Desktop\Final Year Project\SkillBridge\frontend\mobile
+Shared Contracts     : C:\Users\Swaraj\Desktop\Final Year Project\SkillBridge\packages\shared
+Last Updated         : 2026-12-16
+Previous Tasks       : Removed (Frontend UI Phases 1-16 scaffold/routes complete)
+Scope                : Remaining Web, Mobile & Shared Frontend gaps identified via
+                       direct codebase audit against SkillBridge.docx.
+================================================================================
+
+================================================================================
+0. AUDIT SUMMARY — WHAT IS ACTUALLY REMAINING IN FRONTEND
+================================================================================
+
+Although all UI screens/routes from Phases 1-16 compile cleanly (`tsc -b &&
+vite build` on Web and `npx tsc --noEmit` on Mobile & Shared), auditing the
+source code reveals six major frontend areas still incomplete or running on
+mock/prototype implementations:
+
+  1. CODE HYGIENE, ARCHITECTURE & AUTH STATE DESYNC
+     - 13 unreferenced legacy page files remain in `frontend/web/src/pages/`.
+     - Auth state is split between `AuthContext.tsx` and `AppContext.tsx`
+       (`RoleGuard.tsx` reads both; `AdminLayout.tsx` logout skips
+       `clearSession()`).
+     - `AppContext.tsx` (4,593 lines) and Mobile's `MobileAppContext.tsx`
+       (3,204 lines) + `AdminGovernanceModule.tsx` (1,191 lines) combine seed
+       data and all domain mutations in single monolithic files.
+     - `frontend/mobile` has 0 imports of `@skillbridge/shared`, duplicating
+       domain types/enums locally.
+
+  2. LIVE API, AUTH, WEBSOCKET & THIRD-PARTY INTEGRATION WIRING
+     - `frontend/web/src/services/api.ts` (`apiClient`) has 0 callers across
+       the app; `@tanstack/react-query` has 0 `useQuery`/`useMutation` hooks.
+     - `frontend/mobile` has 0 `axios`/`fetch`/`WebSocket`/`AsyncStorage` usage
+       (all state resets in memory on reload).
+     - Auth still uses `demo-jwt-*` tokens, simulated Google SSO toasts, and
+       hardcoded OTP `123456` (`LoginPage.tsx`, `VerifyEmailPage.tsx`).
+     - `AdminLoginPage.tsx` (and mobile admin login) still uses placeholder
+       `admin` / `admin123` + demo OTP `123456` (awaiting user instructions).
+     - All AI pages (`13` Web files + Mobile AI screen) use deterministic
+       mock templates (`mockAiEngine.ts`, `runAiTool`) instead of live APIs.
+     - Chat relies on local state instead of STOMP over WebSocket (`/ws`).
+     - `VideoMeetingRoomPage.tsx` uses boolean toggles (`videoOn`, `micOn`,
+       `audioOn`, `screenSharing`) with no WebRTC / `getUserMedia` stream.
+     - File uploads (`FileUpload.tsx`, `ResumeManagementPage.tsx`) store metadata
+       only (`ResumeManagementPage.tsx` downloads `.txt` text renamed to the
+       `.pdf` filename; `InvoicesReceiptsPage.tsx` exports `.txt` receipts).
+     - Payment funding (`FundMilestonePage.tsx`, `WithdrawalRequestPage.tsx`)
+       simulates checkout without Cashfree/Razorpay SDK/webhook verification.
+
+  3. REAL MULTI-LANGUAGE TRANSLATION ENGINE (i18n)
+     - `LanguageSelector.tsx` and `AuthContext.tsx` only save the language code
+       (`en | es | fr | hi | de`) to `localStorage` and show a toast; 0 pages
+       or components translate UI copy when switching languages.
+     - Mobile lacks a language selector and translated copy altogether.
+
+  4. MOBILE APP (`frontend/mobile`) PARITY & NATIVE CAPABILITIES
+     - Mobile has 56 Expo Router screens (`66` source files) vs 276 Web routes /
+       186 spec pages in `SkillBridge.docx`:
+       * `(public)/info.tsx` condenses How It Works, About, FAQ, Terms into 4
+         tabs — missing Categories browser, Features, Pricing calculator,
+         Contact form, Testimonials, Blog/Resources, and Cookie/Refund/Payment/
+         Community policies.
+       * `(auth)/` lacks `reset-password`, `auth-success`, `account-suspended`,
+         and `account-verification-pending` screens.
+       * `(auth)/onboarding.tsx` condenses onboarding into 5 Freelancer / 4 Client
+         steps — missing Experience/Education CRUD, real file picker upload,
+         Portfolio cards, Social integrations, and full Preview parity.
+       * `(admin)/index.tsx` / `AdminGovernanceModule.tsx` and client/freelancer
+         workspace/payments/settings condense sub-views into single tabbed views.
+     - Missing native Expo packages: `AsyncStorage` / `expo-secure-store`,
+       `expo-document-picker`, `expo-image-picker`, `expo-notifications`,
+       `expo-file-system` / `expo-sharing`, and native charts (`react-native-svg`).
+     - 9 Mobile files use hardcoded hex colors outside `constants/theme.ts`.
+     - Mobile has only run `tsc --noEmit` — no Android/iOS/Expo Go runtime QA.
+
+  5. FORM VALIDATION, ERROR BOUNDARIES, VISUAL ASSETS & ACCESSIBILITY
+     - `react-hook-form` is installed in both Web and Mobile `package.json`, yet
+       0 Web files and 0 Mobile files use it alongside `@skillbridge/shared` Zod
+       schemas.
+     - 0 React `ErrorBoundary` components exist in `frontend/web/src`, and system
+       error pages (`/403`, `/500`, `/maintenance`, `/offline`, `/session-expired`)
+       are not wired to HTTP interceptors or browser `online`/`offline` events.
+     - Only 3 `.jpg` visual assets exist in `frontend/web/src/assets/`, leaving
+       portfolios, categories, blog articles, and avatars using placeholders.
+     - Keyboard/screen-reader accessibility & responsive layout QA incomplete.
+
+  6. LINTING, AUTOMATED TESTING & PRODUCTION BUILD CONFIG
+     - `npm run lint` (`eslint .`) in `frontend/web` fails immediately because
+       `eslint` and React/TS lint plugins are not installed.
+     - Zero unit, component, or E2E test suites exist (`Vitest`, `Playwright`,
+       React Native Testing Library / Maestro).
+
+================================================================================
+PHASE R1: CODE CLEANUP, STATE UNIFICATION & SHARED CONTRACTS [COMPLETED]
+================================================================================
+Goal: Remove dead prototype files, fix auth desync bugs, modularize giant
+      context files, and enforce `@skillbridge/shared` across Web & Mobile.
+
+[R1.1] Remove 13 Unreferenced Legacy Web Page Files [DONE]
+  - Deleted all 13 dead prototype files and empty directories under `pages/`.
+  - Extracted standalone `ClientContractsPage.tsx` and `FreelancerContractsPage.tsx`,
+    updated `App.tsx`, and removed `ClientSubPages.tsx` / `FreelancerSubPages.tsx`.
+
+[R1.2] Unify Split Auth State (AuthContext + AppContext) [DONE]
+  - Unified `AuthContext` as the single session truth (`sessionUser` defaults
+    to `null` on clean storage; supports `localStorage` vs `sessionStorage` via
+    `rememberMe`, `updateSessionUser`, and `clearSession`).
+  - Wired `AppContext.tsx` directly to `useAuth()`, fixed `AdminLayout.tsx`
+    logout, updated `RoleGuard.tsx`, `LoginPage.tsx`, and `AdminLoginPage.tsx`.
+
+[R1.3] Modularize Monolithic Files & Enforce `@skillbridge/shared` [DONE - Seeds/Types Split]
+  - Extracted Web types (`types/appTypes.ts`) and seed datasets (`data/seeds/*`),
+    shrinking `AppContext.tsx` from 4,593 lines to ~2,820 lines (mutation actions
+    will move into React Query service hooks in Phase R3).
+  - Expanded `packages/shared/src/types` & `constants`, rebuilt `@skillbridge/shared`,
+    wired shared contracts into Mobile (`frontend/mobile/types/mobileTypes.ts`),
+    extracted `frontend/mobile/data/seeds.ts` (reducing `MobileAppContext.tsx`
+    from 3,204 to 2,355 lines), and deduplicated/split `AdminGovernanceModule.tsx`
+    (1,191 lines, fixing duplicate DISPUTES/TAXONOMY/SETTINGS/REVIEWS sections)
+    into `components/admin/*`.
+
+Verification for Phase R1:
+  - `npx tsc --noEmit` in `packages/shared` and `frontend/mobile`
+  - `npm run build` in `frontend/web`
+  - Smoke-check Login -> RoleGuard -> Logout across Freelancer, Client & Admin.
+
+================================================================================
+PHASE R2: FORM VALIDATION (REACT HOOK FORM + ZOD), ERROR BOUNDARIES & I18N [COMPLETED]
+================================================================================
+Goal: Replace ad-hoc `useState` form validation, add global error recovery, and
+      make the multi-language selector actually translate the UI.
+
+[R2.1] Migrate Critical Forms to `react-hook-form` + `zod` + `@skillbridge/shared` [DONE - Core Forms]
+  - Expanded `packages/shared/src/schemas/index.ts` and created `parseZodFormValues()`
+    + Web/Mobile `zodFormResolver` wrappers (`frontend/web/src/utils/zodResolver.ts`,
+    `frontend/mobile/utils/zodResolver.ts`).
+  - Migrated Web core forms: `LoginPage.tsx`, `ClientRegisterPage.tsx`,
+    `FreelancerRegisterPage.tsx`, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`,
+    `VerifyEmailPage.tsx`, `ContactPage.tsx`, `WithdrawalRequestPage.tsx`,
+    `SubmitReviewPage.tsx`, `CreateSupportTicketPage` (`HelpSupportPages.tsx`),
+    and `ReportSuspiciousActivityPage.tsx`.
+  - Migrated Mobile auth forms: `(auth)/login.tsx`, `(auth)/register.tsx`,
+    `(auth)/forgot-password.tsx`, plus inline error support in `FieldInput`.
+  - Remaining optional multi-step wizards (`PostProjectWizardPage.tsx`,
+    `SubmitProposalPage.tsx`, Onboarding steps, `UserSettingsPages.tsx`, Mobile
+    `post-project.tsx`) can adopt `useForm` incrementally during Phase R3 API wiring.
+
+[R2.2] Global React `ErrorBoundary` & Live System Error Triggers [DONE]
+  - Created `frontend/web/src/components/common/ErrorBoundary.tsx` and
+    `frontend/mobile/components/ErrorBoundary.tsx`; wired into `App.tsx` and
+    `app/_layout.tsx`.
+  - Added `NetworkStatusMonitor.tsx` + `api.ts` event dispatch for live browser
+    `online`/`offline` alerts and HTTP `401`/`403`/`500`/`503` system error routing.
+
+[R2.3] Implement Working Multi-Language Translation Engine (Web & Mobile) [DONE]
+  - Created typed 5-language dictionary (`en`, `hi`, `es`, `fr`, `de`) and `translate()`
+    in `packages/shared/src/i18n/index.ts`.
+  - Wired `useTranslation()` (`frontend/web/src/hooks/useTranslation.ts`) across
+    `Navbar.tsx`, `HomePage.tsx`, `Footer.tsx`, `DashboardLayout.tsx`,
+    `AdminLayout.tsx`, `BackButton.tsx`, `LoginPage.tsx`, and synced `<html lang>`.
+  - Wired `useMobileTranslation()` (`frontend/mobile/hooks/useMobileTranslation.ts`)
+    into `app/index.tsx`, `AppHeader`, `(auth)/login.tsx`, `(auth)/register.tsx`, and
+    `SettingsSupportModule.tsx` (remaining internal portal screens can expand dictionary
+    keys alongside Phase R3).
+
+================================================================================
+PHASE R3 [COMPLETED]: LIVE REST API, AUTH SECURITY & AI ENGINE INTEGRATION (WEB & MOBILE)
+================================================================================
+Goal: Connect Web (`apiClient`) and Mobile HTTP/storage clients to Spring Boot
+      `/api/v1/*` endpoints with clean offline/local fallback while backend
+      domain controllers beyond `/api/v1/health` are implemented next.
+
+[R3.1] Wire `apiClient` + React Query Data Layer (`@tanstack/react-query`) — DONE
+  - Extended `frontend/web/src/services/api.ts` with `skipGlobalErrorRedirect`,
+    `ACCESS_TOKEN_KEY` / `REFRESH_TOKEN_KEY` persistence, queued `401` refresh
+    retry (`/auth/refresh`), `unwrapApiResponse<T>()`, `liveApiCall<T>()`, and
+    `checkBackendHealth()`.
+  - Created typed Web domain services (`auth.service.ts`, `ai.service.ts`,
+    `marketplace.service.ts`, `workspace.service.ts`, `payments.service.ts`,
+    `admin.service.ts`) and moved `<QueryClientProvider>` in `App.tsx` above
+    providers alongside `@/hooks/useApiQueries.ts` (`useBackendHealthQuery`,
+    `useProjectsQuery`, `useFreelancersQuery`, and AI mutations).
+  - Installed `@react-native-async-storage/async-storage` in `frontend/mobile`
+    and built `frontend/mobile/services/{storage.ts,api.ts,auth.service.ts,ai.service.ts}`
+    + `QueryClientProvider` in `frontend/mobile/app/_layout.tsx` and session/theme
+    hydration in `MobileAppContext.tsx`.
+
+[R3.2] Auth, OAuth2, Email OTP & Password Recovery Wiring — DONE (Admin Pending User Spec)
+  - Wired `authService` (`login`, `register`, `verifyEmail`, `resendOtp`,
+    `forgotPassword`, `resetPassword`, `logout`) into `LoginPage.tsx`,
+    `ClientRegisterPage.tsx`, `FreelancerRegisterPage.tsx`, `VerifyEmailPage.tsx`,
+    `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`, and `AppContext.tsx`
+    plus Mobile `app/(auth)/{login,register,register-client,register-freelancer,verify-email,forgot-password}.tsx`
+    with live-first `/api/v1/auth/*` calls and deterministic local fallback.
+  - **Admin Login Untouched (Per User Direction):** `AdminLoginPage.tsx` and
+    mobile admin login retain current rules (`admin` / `admin123`) until user
+    provides final production Admin authentication specifications.
+
+[R3.3] Replace Direct Mock AI Calls With AI Gateway Proxy Services — DONE
+  - Removed all direct `mockAiEngine` imports/calls across Web pages, onboarding
+    steps, and `AppContext.tsx`, routing them through `frontend/web/src/services/ai.service.ts`
+    (`/api/v1/ai/*` with `429` rate-limit handling, execution latency metadata,
+    loading indicators, and `mockAiEngine` offline fallback only inside `ai.service.ts`).
+  - Added `runAiToolAsync` in `MobileAppContext.tsx` backed by `mobileAiService`
+    and wired `(client)/ai.tsx` and `(freelancer)/ai.tsx` with `PrimaryButton`
+    loading indicators.
+
+================================================================================
+PHASE R4: REAL-TIME WEBSOCKETS, WEBRTC VIDEO, FILE UPLOADS & PAYMENTS
+================================================================================
+Goal: Replace simulated real-time messaging, fake WebRTC toggles, text-stub
+      downloads, and simulated payment checkouts with real browser/native protocols.
+
+[R4.1] Real-Time STOMP over WebSocket Messaging & Notifications
+  Target Modules:
+    - Web: `MessagesPage.tsx`, `IndividualChatPage.tsx`, `ConversationFilesPage.tsx`,
+      `NotificationDropdown.tsx`, `NotificationsPage.tsx`
+    - Mobile: `CommunicationModule.tsx`, `notifications.tsx`
+  Tasks:
+    - Add `@stomp/stompjs` client connected to `VITE_WS_BASE_URL` /
+      `EXPO_PUBLIC_WS_URL` (`/ws`) with JWT auth handshake and automatic reconnect.
+    - Implement live typing indicators, online presence status, message delivery/read
+      receipts, instant notification pushes, and unread badge sync across tabs.
+
+[R4.2] Real WebRTC Video Meetings & Audio/Transcript Capture
+  Target Files:
+    - Web: `VideoMeetingRoomPage.tsx`, `MeetingDetailsPage.tsx`, `AiMeetingSummaryPage.tsx`
+    - Mobile: `CommunicationModule.tsx` / `meetings.tsx`
+  Tasks:
+    - Replace toggle-only `videoOn`/`micOn`/`screenSharing` booleans with real
+      `navigator.mediaDevices.getUserMedia()` (video/audio preview & device switcher)
+      and `getDisplayMedia()` screen sharing over `RTCPeerConnection` + WebSocket
+      signaling (SDP offer/answer + ICE candidates).
+    - Support room invite links, host mute/kick controls, live participant state,
+      and recording/transcript feed into `AiMeetingSummaryPage.tsx`.
+
+[R4.3] Real Binary File Uploads, Previews & PDF Generation
+  Target Files:
+    - Web: `components/ui/FileUpload.tsx`, `ResumeManagementPage.tsx`,
+      `ResumeUploadStep.tsx`, `PortfolioSetupStep.tsx`, `AddPortfolioProjectPage.tsx`,
+      `ProjectFilesView.tsx`, `SubmitDeliverableView.tsx`, `ConversationFilesPage.tsx`,
+      `InvoicesReceiptsPage.tsx`
+    - Mobile: Workspace files, Portfolio, Resume, Deliverable & Chat screens
+  Tasks:
+    - Upgrade `FileUpload.tsx` to upload real `File` Blobs via `multipart/form-data`
+      with progress percentage, MIME/size validation, and cloud URL storage.
+    - Fix `ResumeManagementPage.tsx` so it downloads/previews the actual uploaded
+      PDF/DOCX file instead of creating a `.txt` blob saved under `.pdf`.
+    - Upgrade `InvoicesReceiptsPage.tsx` from `.txt` downloads to printable/formatted
+      PDF tax invoices & receipts (`@react-pdf/renderer`, print CSS, or server PDF).
+
+[R4.4] Live Payment Gateway Checkout, Escrow Locking & Withdrawals
+  Target Files:
+    - Web: `FundMilestonePage.tsx`, `PaymentResultPages.tsx`, `WithdrawalRequestPage.tsx`,
+      `PaymentMethodsPage.tsx`, `PaymentDetailsPage.tsx`
+    - Mobile: `PaymentsModule.tsx`
+  Tasks:
+    - Integrate Cashfree / Razorpay Web & Mobile checkout flow, server order ID
+      generation, payment signature verification, real saved card/UPI/bank masking,
+      and webhook-driven redirect to `/payments/success` or `/payments/failure`.
+
+================================================================================
+PHASE R5: MOBILE FEATURE PARITY, NATIVE UX & VISUAL THEMING (`frontend/mobile`)
+================================================================================
+Goal: Bring `frontend/mobile` up to parity with `SkillBridge.docx` (186 pages),
+      native Expo capabilities, chart visuals, and clean Light/Dark theming.
+
+[R5.1] Fill Missing Mobile Screens & Expand Condensed Flows
+  Target Directory: `frontend/mobile/app/`
+  Tasks:
+    - Expand `(public)/info.tsx` (currently 4 tabs) and `(public)/` to include
+      Categories discovery, Features showcase, Pricing fee calculator, Contact Us
+      form, Testimonials, Blog/Resources, Cookies/Refund/Payment/Community policies,
+      and Global Search.
+    - Add missing `(auth)/` routes: `reset-password.tsx`, `auth-success.tsx`,
+      `account-suspended.tsx`, `account-verification-pending.tsx`.
+    - Expand `(auth)/onboarding.tsx` (currently 5 Freelancer / 4 Client steps) to
+      include Experience & Education list builders, Resume document upload + full
+      AI Resume Analysis breakdown, Portfolio item creator, Social integrations,
+      Client company details/hiring preferences, and full Profile Preview parity.
+    - Decompose oversized single-screen modules (`AdminGovernanceModule.tsx`,
+      `WorkspaceModule.tsx`, `PaymentsModule.tsx`) into clean sub-screens with
+      Expo Router deep-link support.
+
+[R5.2] Install & Integrate Native Expo Hardware & Storage Packages
+  Target Directory: `frontend/mobile/package.json` & feature modules
+  Tasks:
+    - Install and wire `expo-document-picker` (resumes/deliverables/files),
+      `expo-image-picker` (avatars & portfolio screenshots), `expo-notifications`
+      (push notifications), `expo-file-system` + `expo-sharing` (invoice/contract
+      downloads), and `@react-native-async-storage/async-storage` / `expo-secure-store`.
+    - Add native charting (`react-native-svg` + chart library) for Mobile
+      Earnings, Spend Analytics, and Admin Revenue charts.
+
+[R5.3] Theme Audit & Elimination of Hardcoded Hex Colors in Mobile
+  Target Files (9 files currently hardcode hex colors outside `constants/theme.ts`):
+    - `components/AdminGovernanceModule.tsx` (19 hex literals)
+    - `app/(freelancer)/index.tsx` / `(client)/index.tsx` / `(admin)/index.tsx` (12 total across `index.tsx`)
+    - `components/ui.tsx` (7), `PaymentsModule.tsx` (6), `SecurityModule.tsx` (6),
+      `SettingsSupportModule.tsx` (6), `CommunicationModule.tsx` (5),
+      `ScheduleReviewsModule.tsx` (3), `app/(client)/talent.tsx` (1)
+  Tasks:
+    - Move all colors into semantic tokens in `frontend/mobile/constants/theme.ts`
+      so Light & Dark themes render cleanly with proper contrast across all cards,
+      badges, modals, and drawers.
+
+[R5.4] Mobile Runtime Device & Gesture Verification
+  Tasks:
+    - Run and verify the full flow on Android Emulator, iOS Simulator, and Expo Go
+      (physical device): keyboard avoidance (`KeyboardAvoidingView`), safe-area
+      insets, scroll behavior, swipe/touch Kanban interactions, and `expo-linking`.
+
+================================================================================
+PHASE R6: VISUAL ASSETS, ACCESSIBILITY, RESPONSIVE QA & AUTOMATED TESTS
+================================================================================
+Goal: Replace placeholder visuals, complete responsive/a11y polish, fix broken
+      linting, and establish automated unit + E2E test suites.
+
+[R6.1] Visual Media & Branding Polish
+  Target Directory: `frontend/web/src/assets/` & public/portfolio/blog views
+  Tasks:
+    - Currently only 3 raster images exist (`hero-banner.jpg`,
+      `ai-matching-illustration.jpg`, `escrow-workspace-illustration.jpg`).
+      Add curated illustrations/thumbnails for categories, portfolio project
+      previews, blog guides, testimonials, and verified user avatars.
+    - Add clean fallback `onError` handlers for all remote user/portfolio images.
+
+[R6.2] Accessibility (`a11y`) & Responsive Breakpoint Audit
+  Tasks:
+    - Add focus traps & `Escape`-key close handling to `Modal.tsx`, `ConfirmDialog.tsx`,
+      `Navbar.tsx` mobile drawer, `DashboardLayout.tsx` mobile drawer, and
+      `AdminLayout.tsx` mobile drawer.
+    - Add proper `aria-expanded`, `aria-controls`, `aria-label`, and keyboard
+      navigation on accordions, dropdowns (`LanguageSelector`, `NotificationDropdown`,
+      `ProfileDropdown`), `DataTable` headers, and `KanbanBoard` cards.
+    - Verify zero horizontal overflow across `320px`, `375px`, `768px`, `1024px`,
+      and `1440px` viewports on both Light and Dark themes.
+
+[R6.3] Configure ESLint, Type-Checking & Automated Test Suites
+  Target Files:
+    - `frontend/web/package.json` (`npm run lint` currently fails — `eslint` missing)
+    - `frontend/mobile/package.json`
+  Tasks:
+    - Install and configure ESLint 9 + TypeScript + `react-hooks` +
+      `react-refresh` across Web and Mobile so `npm run lint` exits `0`.
+    - Add **Vitest + React Testing Library** unit/integration tests covering:
+      Auth & `RoleGuard`, Project/Proposal/Milestone lifecycle state machines,
+      Escrow/fee math, Form validation schemas, and critical dashboard actions.
+    - Add **Playwright E2E tests** covering full user journeys:
+      Public discovery -> Register/Verify/Onboard -> Post Project -> Apply/Hire ->
+      Fund Escrow -> Workspace Kanban/Deliverable/Approve -> Withdraw -> Admin Dispute.
+    - Configure SPA fallback routing (Nginx / Vercel / Netlify rewrite rules) and
+      verify production environment configs (`VITE_API_BASE_URL`, `VITE_WS_BASE_URL`,
+      `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WS_URL`).
+
+================================================================================
+RECOMMENDED EXECUTION ORDER (ONE PHASE AT A TIME)
+================================================================================
+  Step 1 -> Phase R1 [COMPLETED] (Cleanup 15 legacy files, fix Auth desync, shared types)
+  Step 2 -> Phase R2 [COMPLETED] (React Hook Form + Zod, ErrorBoundary, real i18n)
+  Step 3 -> Phase R3 [COMPLETED] (Live REST API/JWT/Refresh adapters, React Query, AsyncStorage & AI Proxy)
+  Step 4 -> Phase R4 [NEXT] (STOMP WebSocket chat, WebRTC video, file uploads, payments)
+  Step 5 -> Phase R5 (Mobile screen parity, native Expo APIs, theme & emulator QA)
+  Step 6 -> Phase R6 (Assets, A11y/Responsive audit, ESLint + Vitest + Playwright)
+================================================================================

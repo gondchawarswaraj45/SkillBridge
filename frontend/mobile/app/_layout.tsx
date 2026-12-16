@@ -1,25 +1,50 @@
+import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MobileAppProvider, useMobileApp } from '../context/MobileAppContext';
+import { MobileErrorBoundary } from '../components/ErrorBoundary';
 
-export default function RootLayout() {
+const mobileQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+function RootNavigator() {
+  const { isDark, palette } = useMobileApp();
+
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: '#FFFFFF' },
-          headerTintColor: '#172033',
-          headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: '#F8F9FC' },
+          headerShown: false,
+          contentStyle: { backgroundColor: palette.background },
         }}
       >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(freelancer)" options={{ headerShown: false }} />
-        <Stack.Screen name="(client)" options={{ headerShown: false }} />
-        <Stack.Screen name="(admin)" options={{ headerShown: false }} />
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(public)" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(freelancer)" />
+        <Stack.Screen name="(client)" />
+        <Stack.Screen name="(admin)" />
       </Stack>
     </>
   );
 }
 
+export default function RootLayout() {
+  return (
+    <MobileErrorBoundary>
+      <QueryClientProvider client={mobileQueryClient}>
+        <MobileAppProvider>
+          <RootNavigator />
+        </MobileAppProvider>
+      </QueryClientProvider>
+    </MobileErrorBoundary>
+  );
+}

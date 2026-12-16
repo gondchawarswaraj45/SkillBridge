@@ -9,6 +9,14 @@ export const APP_CONFIG = {
   supportEmail: 'support@skillbridge.dev',
 } as const;
 
+export const SUPPORTED_LANGUAGES = [
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'hi', label: 'हिन्दी', short: 'HI' },
+  { code: 'es', label: 'Español', short: 'ES' },
+  { code: 'fr', label: 'Français', short: 'FR' },
+  { code: 'de', label: 'Deutsch', short: 'DE' },
+] as const;
+
 export const BRAND_COLORS = {
   primary: '#5146E5', // Deep Indigo
   primaryHover: '#4338CA',
@@ -67,4 +75,3 @@ export const KANBAN_COLUMNS = [
   { id: 'IN_REVIEW', label: 'In Review', color: '#F59E0B' },
   { id: 'COMPLETED', label: 'Completed', color: '#10B981' },
 ] as const;
-

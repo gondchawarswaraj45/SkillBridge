@@ -8,6 +8,8 @@ export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'PENDING_VERIFICATION';
 
 export type AvailabilityStatus = 'AVAILABLE' | 'BUSY' | 'NOT_LOOKING';
 
+export type SupportedLanguage = 'en' | 'es' | 'fr' | 'hi' | 'de';
+
 export type ProjectStatus = 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
 export type ProposalStatus = 'SUBMITTED' | 'SHORTLISTED' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
@@ -16,9 +18,70 @@ export type ContractStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'TERMINATED';
 
 export type MilestoneStatus = 'PENDING' | 'IN_PROGRESS' | 'SUBMITTED' | 'APPROVED' | 'DISPUTED';
 
+export type MilestoneLifecycleStatus =
+  | 'PENDING'
+  | 'FUNDED'
+  | 'IN_PROGRESS'
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'UNDER_REVIEW'
+  | 'REVISION_REQUESTED'
+  | 'RESUBMITTED'
+  | 'APPROVED'
+  | 'PAYMENT_RELEASED'
+  | 'COMPLETED'
+  | 'UPCOMING';
+
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETED';
 
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export type ReportType =
+  | 'SCAM_PROJECT'
+  | 'OFF_PLATFORM_PAYMENT'
+  | 'FAKE_PROFILE'
+  | 'IMPERSONATION'
+  | 'HARASSMENT'
+  | 'PLAGIARISM'
+  | 'OTHER';
+
+export type ReportStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'ACTION_TAKEN' | 'DISMISSED';
+
+export type DisputeStatus = 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'REJECTED';
+
+export type NotificationCategory =
+  | 'PROJECTS'
+  | 'PROPOSALS'
+  | 'MESSAGES'
+  | 'PAYMENTS'
+  | 'MEETINGS'
+  | 'SYSTEM';
+
+export type CalendarEventCategory =
+  | 'PROJECT_DEADLINE'
+  | 'MILESTONE_DEADLINE'
+  | 'MEETING'
+  | 'TASK_DEADLINE'
+  | 'PAYMENT_DATE';
+
+export type SupportTicketCategory =
+  | 'ACCOUNT'
+  | 'ACCOUNT_ACCESS'
+  | 'PAYMENTS_ESCROW'
+  | 'PROJECTS'
+  | 'AI_TOOLS'
+  | 'DISPUTES_SAFETY'
+  | 'AI_FEATURES'
+  | 'SECURITY'
+  | 'TECHNICAL'
+  | 'TECHNICAL_BUG'
+  | 'GENERAL';
+
+export type SupportTicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+
+export type MeetingStatus = 'LIVE' | 'UPCOMING' | 'ENDED' | 'CANCELLED';
+
+export type PaymentMethodType = 'CARD' | 'BANK' | 'UPI';
 
 export interface UserSummary {
   id: number;
@@ -98,4 +161,3 @@ export interface ApiResponse<T = unknown> {
   data: T;
   timestamp: string;
 }
-

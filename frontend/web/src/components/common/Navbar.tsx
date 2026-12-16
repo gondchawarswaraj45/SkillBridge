@@ -1,223 +1,195 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Sparkles, ArrowRight, Menu, X, CheckSquare, MessageSquare, Video } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Menu, X, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { LanguageSelector } from '@/components/common/LanguageSelector';
+import { ProfileDropdown } from '@/components/common/ProfileDropdown';
 import { useApp } from '@/context/AppContext';
+import { useAuth } from '@/context/AuthContext';
+import { useTranslation } from '@/hooks/useTranslation';
+import { cn } from '@/utils/cn';
+import type { TranslationKey } from '@skillbridge/shared';
+
+const NAV_LINKS: Array<{ key: TranslationKey; to: string; paths: string[] }> = [
+  { key: 'nav.home', to: '/', paths: ['/'] },
+  { key: 'nav.findFreelancers', to: '/freelancers', paths: ['/freelancers', '/talent'] },
+  { key: 'nav.findProjects', to: '/projects', paths: ['/projects', '/marketplace'] },
+  { key: 'nav.howItWorks', to: '/how-it-works', paths: ['/how-it-works'] },
+  { key: 'nav.aboutUs', to: '/about', paths: ['/about'] },
+  { key: 'nav.faq', to: '/faq', paths: ['/faq', '/help', '/support'] },
+];
 
 export const Navbar: React.FC = () => {
-  const { currentUser, switchRole } = useApp();
+  const { currentUser, isAuthenticated, logout } = useApp();
+  const { clearSession } = useAuth();
+  const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (paths: string[]) => paths.includes(location.pathname);
+
+  const handleLogout = () => {
+    logout();
+    clearSession();
+    setMobileMenuOpen(false);
+    navigate('/');
+  };
+
+  const dashboardHref =
+    currentUser.role === 'ADMIN'
+      ? '/admin/dashboard'
+      : currentUser.role === 'CLIENT'
+      ? '/client/dashboard'
+      : '/freelancer/dashboard';
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-surface-border dark:border-slate-800 transition-colors shadow-soft-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-lg shadow-soft-sm transform transition-transform group-hover:scale-105 group-active:scale-95">
+    <header className="sticky top-0 z-50 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-surface-border dark:border-slate-800 transition-colors shadow-soft-sm">
+      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-base shadow-soft-sm transition-transform group-hover:scale-105">
             SB
           </div>
-          <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
+          <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
             Skill<span className="text-brand-500">Bridge</span>
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
-          <Link
-            to="/marketplace"
-            className={`transition-all hover:text-brand-500 hover:scale-105 ${
-              isActive('/marketplace') ? 'text-brand-500 font-bold' : ''
-            }`}
-          >
-            Find Work
-          </Link>
-          <Link
-            to="/client/post-job"
-            className={`transition-all hover:text-brand-500 hover:scale-105 ${
-              isActive('/client/post-job') ? 'text-brand-500 font-bold' : ''
-            }`}
-          >
-            Post a Project
-          </Link>
-          <Link
-            to="/ai-suite"
-            className={`flex items-center gap-1.5 transition-all hover:text-accent-500 hover:scale-105 ${
-              isActive('/ai-suite') ? 'text-accent-500 font-bold' : ''
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-accent-500" />
-            AI Suite
-          </Link>
-          <Link
-            to="/workspace/1"
-            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 font-bold hover:bg-brand-100 dark:hover:bg-brand-900/60 transition-all hover:scale-105 active:scale-95"
-          >
-            <CheckSquare className="w-3.5 h-3.5 text-brand-500" />
-            Live Kanban
-          </Link>
-          <Link
-            to="/messages"
-            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-brand-500 transition-all hover:scale-105 active:scale-95"
-          >
-            <MessageSquare className="w-3.5 h-3.5 text-slate-500" />
-            Chat
-          </Link>
-          <Link
-            to="/meetings"
-            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-brand-500 transition-all hover:scale-105 active:scale-95"
-          >
-            <Video className="w-3.5 h-3.5 text-accent-500" />
-            Meet
-          </Link>
+        {/* Clean Single-Line Navigation Links */}
+        <nav className="hidden lg:flex items-center gap-1.5">
+          {NAV_LINKS.map((item) => {
+            const active = isActive(item.paths);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  'h-9 px-3.5 rounded-xl inline-flex items-center text-sm font-semibold whitespace-nowrap transition-colors shrink-0',
+                  active
+                    ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 font-bold'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                )}
+              >
+                {t(item.key)}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Right CTA, Role Switcher & Theme Toggle */}
-        <div className="flex items-center gap-2.5">
-          {/* Quick Role Switcher */}
-          <div className="hidden sm:flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">
-            <button
-              type="button"
-              onClick={() => switchRole('FREELANCER')}
-              className={`px-2 py-1 rounded-lg transition-all ${
-                currentUser.role === 'FREELANCER'
-                  ? 'bg-brand-500 text-white shadow-soft-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Freelancer
-            </button>
-            <button
-              type="button"
-              onClick={() => switchRole('CLIENT')}
-              className={`px-2 py-1 rounded-lg transition-all ${
-                currentUser.role === 'CLIENT'
-                  ? 'bg-accent-500 text-white shadow-soft-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Client
-            </button>
-            <button
-              type="button"
-              onClick={() => switchRole('ADMIN')}
-              className={`px-2 py-1 rounded-lg transition-all ${
-                currentUser.role === 'ADMIN'
-                  ? 'bg-amber-500 text-white shadow-soft-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Admin
-            </button>
+        {/* Uniform Height & Shape Right Controls */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="hidden sm:inline-flex">
+            <LanguageSelector />
           </div>
 
           <ThemeToggle />
 
-          <Link to="/login" className="hidden sm:inline-flex">
-            <Button variant="ghost" size="sm" className="hover:scale-105 active:scale-95 transition-transform">
-              Log In
-            </Button>
-          </Link>
+          {!isAuthenticated ? (
+            <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+              <Link to="/login" className="shrink-0">
+                <Button
+                  variant={isActive(['/login']) ? 'secondary' : 'outline'}
+                  className="h-9 px-4 rounded-xl text-sm font-semibold whitespace-nowrap"
+                >
+                  {t('nav.login')}
+                </Button>
+              </Link>
+              <Link to="/register" className="shrink-0">
+                <Button
+                  variant="primary"
+                  className="h-9 px-4 rounded-xl text-sm font-semibold whitespace-nowrap"
+                >
+                  {t('nav.signUp')}
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+              <Link to={dashboardHref} className="shrink-0">
+                <Button
+                  variant="primary"
+                  className="h-9 px-4 rounded-xl text-sm font-semibold whitespace-nowrap gap-1.5"
+                >
+                  {t('nav.dashboard')} <ArrowRight className="w-3.5 h-3.5" />
+                </Button>
+              </Link>
+              <ProfileDropdown />
+            </div>
+          )}
 
-          <Link to={`/${currentUser.role.toLowerCase()}/dashboard`}>
-            <Button
-              variant="primary"
-              size="sm"
-              className="gap-1.5 text-xs shadow-soft-sm hover:scale-105 active:scale-95 transition-transform"
-            >
-              Open Console <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
-          </Link>
-
-          {/* Mobile menu button */}
+          {/* Mobile Hamburger Trigger */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
             aria-label="Toggle Menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden px-4 pt-3 pb-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3 animate-fadeIn">
-          <Link
-            to="/marketplace"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            Find Work
-          </Link>
-          <Link
-            to="/client/post-job"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            Post a Project (AI)
-          </Link>
-          <Link
-            to="/ai-suite"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium text-accent-500 hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            AI Capability Suite
-          </Link>
-          <Link
-            to="/workspace/1"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium text-brand-500 hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            Live Kanban Board
-          </Link>
-          <Link
-            to="/messages"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            Live Chat
-          </Link>
-          <Link
-            to="/meetings"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            Video Room
-          </Link>
+        <div className="lg:hidden px-4 pt-3 pb-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 shadow-lg animate-fadeIn">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setMobileMenuOpen(false)}
+              className={cn(
+                'block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                isActive(item.paths)
+                  ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 font-bold'
+                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+              )}
+            >
+              {t(item.key)}
+            </Link>
+          ))}
 
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-2">
-            <button
-              onClick={() => {
-                switchRole('FREELANCER');
-                setMobileMenuOpen(false);
-              }}
-              className="text-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold"
-            >
-              Freelancer
-            </button>
-            <button
-              onClick={() => {
-                switchRole('CLIENT');
-                setMobileMenuOpen(false);
-              }}
-              className="text-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold"
-            >
-              Client
-            </button>
-            <button
-              onClick={() => {
-                switchRole('ADMIN');
-                setMobileMenuOpen(false);
-              }}
-              className="text-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold"
-            >
-              Admin
-            </button>
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-500">{t('nav.language')}</span>
+            <LanguageSelector />
           </div>
+
+          {!isAuthenticated ? (
+            <div className="pt-2 grid grid-cols-2 gap-2.5">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >
+                {t('nav.login')}
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center text-sm font-semibold"
+              >
+                {t('nav.signUp')}
+              </Link>
+            </div>
+          ) : (
+            <div className="pt-2 grid grid-cols-2 gap-2.5">
+              <Link
+                to={dashboardHref}
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center text-sm font-semibold"
+              >
+                {t('nav.dashboard')}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="h-10 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-600 flex items-center justify-center gap-1.5 text-sm font-semibold"
+              >
+                <LogOut className="w-4 h-4" /> {t('nav.logout')}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </header>

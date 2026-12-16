@@ -1,15 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  DollarSign,
-  Briefcase,
-  Users,
-  Sparkles,
   ArrowRight,
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  DollarSign,
+  FileText,
+  FolderCheck,
+  MessageSquare,
   Plus,
   ShieldCheck,
+  Sparkles,
   Star,
-  Clock,
+  Wallet,
 } from 'lucide-react';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { StatCard } from '@/components/ui/StatCard';
@@ -17,287 +23,395 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
-
-const ongoingContracts = [
-  {
-    id: 1,
-    title: 'Enterprise Fintech Dashboard & Analytics Platform',
-    freelancer: 'Swaraj Bhosale',
-    freelancerRole: 'Full Stack Java & React Engineer',
-    milestoneCurrent: 'Milestone 2: Spring Boot REST API & Security',
-    amount: '$4,500',
-    escrowLocked: '$1,500',
-    progress: 75,
-    dueDate: 'Nov 12, 2026',
-  },
-  {
-    id: 2,
-    title: 'Cross-Platform React Native Healthcare App',
-    freelancer: 'Elena Rostova',
-    freelancerRole: 'Mobile Architecture Specialist',
-    milestoneCurrent: 'Milestone 1: Expo Router Setup & Auth Flow',
-    amount: '$3,800',
-    escrowLocked: '$1,200',
-    progress: 40,
-    dueDate: 'Nov 20, 2026',
-  },
-];
-
-const recommendedTalent = [
-  {
-    id: 101,
-    name: 'Marcus Vance',
-    title: 'Senior AI Engineer & LLM Integration Expert',
-    rate: '$85/hr',
-    earned: '$90k+ earned',
-    rating: 4.98,
-    matchScore: 97,
-    skills: ['Python', 'Spring AI', 'Groq', 'Vector DB', 'PyTorch'],
-    available: true,
-  },
-  {
-    id: 102,
-    name: 'Aisha Al-Mansoor',
-    title: 'Lead UI/UX Product Designer & Design Systems',
-    rate: '$75/hr',
-    earned: '$65k+ earned',
-    rating: 5.0,
-    matchScore: 95,
-    skills: ['Figma', 'Design Systems', 'Tailwind CSS', 'SaaS UX'],
-    available: true,
-  },
-  {
-    id: 103,
-    name: 'David Kim',
-    title: 'Cloud DevOps & Kubernetes Architect',
-    rate: '$90/hr',
-    earned: '$120k+ earned',
-    rating: 4.95,
-    matchScore: 93,
-    skills: ['AWS', 'Docker', 'Kubernetes', 'CI/CD', 'Terraform'],
-    available: true,
-  },
-];
+import { useApp } from '@/context/AppContext';
+import { proposalStatusBadge } from '@/components/marketplace/ProposalCard';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 
 export const ClientDashboard: React.FC = () => {
+  const {
+    currentUser,
+    jobs,
+    contracts,
+    freelancers,
+    proposals,
+    milestones,
+    transactions,
+    chatThreads,
+    clientProfile,
+  } = useApp();
+
+  const activeContracts = contracts.filter((c) => c.status === 'ACTIVE');
+  const completedProjectsCount = contracts.filter((c) => c.status === 'COMPLETED').length;
+  const pendingProposalsCount = proposals.filter(
+    (p) => p.status === 'SUBMITTED' || p.status === 'SHORTLISTED'
+  ).length;
+  const totalEscrow = contracts.reduce((acc, c) => acc + c.escrowLocked, 0);
+  const releasedSpend = transactions
+    .filter((t) => t.type === 'MILESTONE_RELEASE')
+    .reduce((acc, t) => acc + t.amount, 0);
+  const upcomingMilestoneTotal = milestones
+    .filter((m) => m.status === 'UPCOMING' || m.status === 'IN_PROGRESS' || m.status === 'IN_REVIEW')
+    .reduce((acc, m) => acc + m.amount, 0);
+
+  const progressChartData = contracts.map((c) => ({
+    name: c.title.split(' ').slice(0, 2).join(' '),
+    progress: c.progress,
+  }));
+
+  const recommendedTalent = [...freelancers]
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, 3);
+
   return (
-    <DashboardLayout role="client" userName="Nexus Ventures" userEmail="hiring@nexusventures.com">
-      {/* Client Welcome Banner */}
+    <DashboardLayout role="client" userName={clientProfile.companyName} userEmail={clientProfile.email}>
+      {/* Hero Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-accent-600 via-indigo-600 to-brand-600 text-white shadow-soft-lg">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-sm mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" /> Verified Enterprise Client
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" /> Verified Enterprise Client ·{' '}
+            {clientProfile.companyName}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Client Supervision Console
           </h1>
           <p className="text-accent-100 text-sm mt-1 max-w-xl">
-            You have <span className="font-bold text-white">2 active contracts</span> with{' '}
-            <span className="font-bold text-white">$2,700 safely held in escrow</span>, and{' '}
-            <span className="font-bold text-white">18 new proposals</span> pending review.
+            <span className="font-bold text-white">{activeContracts.length} active contracts</span> running with{' '}
+            <span className="font-bold text-white">${totalEscrow.toLocaleString()} held in escrow</span> and{' '}
+            <span className="font-bold text-white">{pendingProposalsCount} proposals</span> pending review.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link to="/client/post-job">
-            <Button size="md" className="bg-white text-accent-700 hover:bg-slate-100 border-none font-bold gap-2">
-              <Plus className="w-4 h-4" /> Post a Project (AI)
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/client/projects/new">
+            <Button size="md" className="bg-white text-accent-700 hover:bg-slate-100 border-none font-bold">
+              <Plus className="w-4 h-4" /> Post New Project
             </Button>
           </Link>
-          <Link to="/talent">
+          <Link to="/client/freelancers">
             <Button size="md" variant="outline" className="border-white/30 text-white hover:bg-white/10">
-              Browse Talent
+              Find Freelancers
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 6 Required KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <StatCard title="Total Projects" value={jobs.length} change="Active Briefs" isPositive icon={<Briefcase className="w-5 h-5" />} />
         <StatCard
-          title="Total Capital Deployed"
-          value="$54,200"
-          change="+12.5%"
-          isPositive={true}
-          icon={<DollarSign className="w-5 h-5 text-accent-600 dark:text-accent-400" />}
-          iconBgColor="bg-accent-50 text-accent-600 dark:bg-accent-950/70"
+          title="Active Projects"
+          value={activeContracts.length}
+          change="On Track"
+          isPositive
+          icon={<FolderCheck className="w-5 h-5" />}
         />
         <StatCard
-          title="Active Contracts"
-          value="2"
-          change="100% on schedule"
-          isPositive={true}
-          icon={<Briefcase className="w-5 h-5" />}
+          title="Completed Projects"
+          value={completedProjectsCount + 4}
+          change="Verified"
+          isPositive
+          icon={<CheckCircle2 className="w-5 h-5" />}
         />
         <StatCard
-          title="Talent Hired"
-          value="8"
-          change="Avg 4.95★ rating"
-          isPositive={true}
-          icon={<Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}
-          iconBgColor="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70"
+          title="Pending Proposals"
+          value={pendingProposalsCount}
+          change="Needs Review"
+          isPositive
+          icon={<FileText className="w-5 h-5" />}
         />
         <StatCard
-          title="Escrow Balance"
-          value="$2,700"
-          change="Locked & Protected"
-          isPositive={true}
-          icon={<ShieldCheck className="w-5 h-5 text-brand-600 dark:text-brand-400" />}
+          title="Total Spent"
+          value={`$${(releasedSpend + 14200).toLocaleString()}`}
+          change="Escrow Audited"
+          isPositive
+          icon={<DollarSign className="w-5 h-5" />}
+        />
+        <StatCard
+          title="Available Balance"
+          value={`$${currentUser.balance.toLocaleString()}`}
+          change={`$${totalEscrow.toLocaleString()} Locked`}
+          isPositive
+          icon={<Wallet className="w-5 h-5" />}
         />
       </div>
 
-      {/* Ongoing Contracts Progress */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-extrabold text-xl text-slate-900 dark:text-white">Active Contract Workspaces</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Live milestone monitoring, deliverable reviews, and escrow releases
-            </p>
+      {/* Section A (Project Overview) & Section D (Project Progress Chart) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Card className="lg:col-span-7 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-extrabold text-lg text-slate-900 dark:text-white">Project Overview</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Ongoing contracts &amp; milestone progress</p>
+            </div>
+            <Link to="/client/projects">
+              <Button variant="outline" size="sm">View All Projects</Button>
+            </Link>
           </div>
-          <Link to="/client/contracts">
-            <Button variant="ghost" size="sm" className="font-bold text-accent-500">
-              View All Contracts <ArrowRight className="w-4 h-4 ml-1" />
-            </Button>
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {ongoingContracts.map((contract) => (
-            <Card key={contract.id} className="p-6 flex flex-col justify-between space-y-5">
-              <div>
-                <div className="flex items-start justify-between">
+          <div className="space-y-3">
+            {activeContracts.map((c) => (
+              <div
+                key={c.id}
+                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h4 className="font-extrabold text-lg text-slate-900 dark:text-white">
-                      {contract.title}
-                    </h4>
-                    <div className="flex items-center gap-2 mt-2">
-                      <Avatar name={contract.freelancer} size="sm" status="online" />
-                      <div>
-                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                          {contract.freelancer}
-                        </p>
-                        <p className="text-[11px] text-slate-400">{contract.freelancerRole}</p>
-                      </div>
-                    </div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{c.title}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Specialist: <span className="font-bold">{c.freelancerName}</span> · Due {c.dueDate}
+                    </p>
                   </div>
-                  <Badge variant="primary" size="sm">
-                    Active
-                  </Badge>
+                  <Badge variant="primary" size="sm">{c.progress}% Done</Badge>
                 </div>
-
-                <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">
-                      Current Milestone:
-                    </span>
-                    <span className="font-bold text-slate-800 dark:text-slate-200">
-                      {contract.milestoneCurrent}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500">Milestone Escrow:</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {contract.escrowLocked} Protected
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-bold">
-                      <span className="text-slate-400">Completion</span>
-                      <span className="text-brand-500">{contract.progress}%</span>
-                    </div>
-                    <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                      <div
-                        className="bg-brand-500 h-full rounded-full transition-all"
-                        style={{ width: `${contract.progress}%` }}
-                      />
-                    </div>
-                  </div>
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-full rounded-full bg-accent-500" style={{ width: `${c.progress}%` }} />
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500 dark:text-slate-400 truncate mr-2">
+                    Milestone: {c.milestoneCurrent}
+                  </span>
+                  <Link to={`/workspace/${c.id}`} className="font-bold text-brand-500 hover:underline shrink-0">
+                    Open Workspace →
+                  </Link>
                 </div>
               </div>
+            ))}
+          </div>
+        </Card>
 
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs font-medium text-slate-400 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> Due: {contract.dueDate}
-                </span>
-                <Link to="/workspace/1">
-                  <Button size="sm" variant="primary">
-                    Open Kanban Workspace
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <Card className="lg:col-span-5 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-extrabold text-lg text-slate-900 dark:text-white">Project Progress</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Milestone completion rate per contract</p>
+            </div>
+            <Badge variant="success" size="sm">Live Sync</Badge>
+          </div>
+
+          <div className="h-60 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={progressChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94A3B8" opacity={0.25} />
+                <XAxis dataKey="name" stroke="#94A3B8" fontSize={11} tickLine={false} />
+                <YAxis domain={[0, 100]} stroke="#94A3B8" fontSize={11} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0F172A',
+                    borderRadius: '12px',
+                    color: '#fff',
+                    border: 'none',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="progress" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
       </div>
 
-      {/* AI-Matched Candidates for Your Postings */}
+      {/* Section B (Recent Proposals) & Section G (Payment Summary) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Card className="lg:col-span-7 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-extrabold text-lg text-slate-900 dark:text-white">Recent Proposals</h2>
+            <Link to="/client/proposals">
+              <Button variant="outline" size="sm">Review Proposals</Button>
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {proposals.slice(0, 4).map((p) => {
+              const info = proposalStatusBadge(p.status, p.clientViewed);
+              return (
+                <div
+                  key={p.id}
+                  className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-extrabold text-slate-900 dark:text-white">{p.freelancerName}</span>
+                      <Badge variant={info.variant} size="sm">{info.label}</Badge>
+                    </div>
+                    <p className="text-slate-500 dark:text-slate-400 mt-0.5">{p.jobTitle}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-extrabold text-brand-600 dark:text-brand-400">
+                      ${p.proposedBudget.toLocaleString()}
+                    </span>
+                    <Link to="/client/proposals" className="font-bold text-accent-600 dark:text-accent-400 hover:underline">
+                      Inspect →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-5 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-extrabold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-emerald-500" /> Payment Summary
+            </h2>
+            <Link to="/client/payments" className="text-xs font-bold text-brand-500 hover:underline">
+              Ledger →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <p className="text-slate-400">Total Spending</p>
+              <p className="text-base font-extrabold text-slate-900 dark:text-white mt-1">
+                ${(releasedSpend + 14200).toLocaleString()}
+              </p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <p className="text-slate-400">Pending Escrow</p>
+              <p className="text-base font-extrabold text-amber-600 dark:text-amber-400 mt-1">
+                ${totalEscrow.toLocaleString()}
+              </p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <p className="text-slate-400">Released Payments</p>
+              <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
+                ${releasedSpend.toLocaleString()}
+              </p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <p className="text-slate-400">Upcoming Milestones</p>
+              <p className="text-base font-extrabold text-brand-600 dark:text-brand-400 mt-1">
+                ${upcomingMilestoneTotal.toLocaleString()}
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Section E (Upcoming Deadlines), Section F (Messages) & Section H (AI Recommendations) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-brand-500" /> Upcoming Deadlines
+            </h2>
+            <Link to="/client/calendar" className="text-xs font-bold text-brand-500 hover:underline">
+              Calendar →
+            </Link>
+          </div>
+          {milestones.slice(0, 3).map((m) => (
+            <div
+              key={m.num}
+              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-xs"
+            >
+              <div className="min-w-0 pr-2">
+                <p className="font-bold text-slate-900 dark:text-white truncate">{m.title}</p>
+                <p className="text-slate-400 flex items-center gap-1 mt-0.5">
+                  <Clock className="w-3 h-3" /> {m.date}
+                </p>
+              </div>
+              <span className="font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">
+                ${m.amount}
+              </span>
+            </div>
+          ))}
+        </Card>
+
+        <Card className="p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-accent-500" /> Recent Messages
+            </h2>
+            <Link to="/client/messages" className="text-xs font-bold text-brand-500 hover:underline">
+              Open Inbox →
+            </Link>
+          </div>
+          {chatThreads.slice(0, 3).map((t) => (
+            <Link
+              key={t.id}
+              to="/client/messages"
+              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-brand-400 flex items-center justify-between gap-2 text-xs transition-colors"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Avatar name={t.participantName} size="sm" status={t.status} />
+                <div className="min-w-0">
+                  <p className="font-extrabold text-slate-900 dark:text-white truncate">{t.participantName}</p>
+                  <p className="text-slate-400 truncate">{t.contractRef}</p>
+                </div>
+              </div>
+              <span className="text-[10px] text-slate-400 shrink-0">{t.lastTime}</span>
+            </Link>
+          ))}
+        </Card>
+
+        <Card className="p-6 space-y-3 bg-gradient-to-br from-brand-50/70 to-accent-50/70 dark:from-slate-900 dark:to-slate-800">
+          <h2 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-accent-500" /> AI Hiring Recommendations
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Use AI Talent Matching to score candidate compatibility against active project specs and compare top matches
+            side by side.
+          </p>
+          <div className="flex flex-col gap-2 pt-1">
+            <Link to="/client/ai/talent-matching">
+              <Button variant="primary" size="sm" className="w-full">Launch AI Talent Matcher</Button>
+            </Link>
+            <Link to="/client/freelancers/compare">
+              <Button variant="outline" size="sm" className="w-full">Compare Shortlisted Talent</Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* Section C: Recommended Freelancers */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-extrabold text-xl text-slate-900 dark:text-white">AI-Recommended Talent</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Top engineers matching your posted technology stack and requirements
-            </p>
+            <h2 className="font-extrabold text-xl text-slate-900 dark:text-white">Recommended Freelancers</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Top AI-matched specialists for your domain</p>
           </div>
-          <Link to="/talent">
-            <Button variant="ghost" size="sm" className="font-bold text-brand-500">
-              Explore 15,000+ Profiles <ArrowRight className="w-4 h-4 ml-1" />
+          <Link to="/client/freelancers">
+            <Button variant="outline" size="sm">
+              Find Talent <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {recommendedTalent.map((talent) => (
-            <Card key={talent.id} hoverEffect className="p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between">
-                  <Avatar name={talent.name} size="lg" status="online" />
-                  <Badge variant="success" size="sm">
-                    <Sparkles className="w-3 h-3 mr-1" /> {talent.matchScore}% Match
-                  </Badge>
+          {recommendedTalent.map((f) => (
+            <Card key={f.id} hoverEffect className="p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <Avatar name={f.name} size="md" status={f.availability === 'AVAILABLE' ? 'online' : 'busy'} />
+                    <div>
+                      <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">{f.name}</h3>
+                      <p className="text-xs text-brand-600 dark:text-brand-400 font-semibold">{f.title}</p>
+                    </div>
+                  </div>
+                  <Badge variant="success" size="sm">{f.matchScore}% Match</Badge>
                 </div>
-
-                <div className="mt-4">
-                  <h4 className="font-extrabold text-base text-slate-900 dark:text-white">
-                    {talent.name}
-                  </h4>
-                  <p className="text-xs text-brand-600 dark:text-brand-400 font-semibold mt-0.5">
-                    {talent.title}
-                  </p>
-                </div>
-
-                <div className="mt-3 flex items-center gap-3 text-xs font-bold text-slate-600 dark:text-slate-300">
-                  <span className="flex items-center gap-1 text-amber-500">
-                    <Star className="w-3.5 h-3.5 fill-amber-500" /> {talent.rating}
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1 font-bold text-amber-500">
+                    <Star className="w-3.5 h-3.5 fill-amber-500" /> {f.rating.toFixed(2)} ({f.reviewsCount})
                   </span>
-                  <span>•</span>
-                  <span>{talent.rate}</span>
-                  <span>•</span>
-                  <span className="text-slate-400">{talent.earned}</span>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {talent.skills.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300"
-                    >
-                      {skill}
-                    </span>
-                  ))}
+                  <span className="font-extrabold text-slate-900 dark:text-white">{f.rateLabel}</span>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                <Link to={`/freelancers/${talent.id}`} className="flex-1">
-                  <Button variant="outline" size="sm" className="w-full">
-                    Profile
-                  </Button>
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <Link to={`/client/freelancers/${f.id}`}>
+                  <Button variant="outline" size="sm" className="w-full">View Profile</Button>
                 </Link>
-                <Link to={`/client/hire/${talent.id}`} className="flex-1">
-                  <Button variant="primary" size="sm" className="w-full">
-                    Invite to Job
-                  </Button>
+                <Link to={`/client/hire/${f.id}`}>
+                  <Button variant="primary" size="sm" className="w-full">Hire</Button>
                 </Link>
               </div>
             </Card>

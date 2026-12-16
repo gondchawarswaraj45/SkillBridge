@@ -16,7 +16,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
       onClick={toggleTheme}
       type="button"
       className={cn(
-        'p-2 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50',
+        'h-9 w-9 inline-flex items-center justify-center rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50 shrink-0',
         'bg-slate-100 hover:bg-slate-200 text-slate-700',
         'dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200',
         className
@@ -32,4 +32,3 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
     </button>
   );
 };
-
