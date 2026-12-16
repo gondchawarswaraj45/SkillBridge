@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { AlertCircle, Eye, EyeOff, Lock, Mail, Shield, Sparkles } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react';
 import { AuthLayoutShell } from '@/pages/auth/AuthLayoutShell';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -297,18 +297,10 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="font-bold text-brand-500 hover:underline">
-              {t('nav.signUp')}
-            </Link>
-          </span>
-          <Link
-            to="/admin/login"
-            className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline"
-          >
-            <Shield className="w-3.5 h-3.5" /> {t('auth.adminLogin')} →
+        <div className="text-center text-xs text-slate-500 dark:text-slate-400">
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="font-bold text-brand-500 hover:underline">
+            {t('nav.signUp')}
           </Link>
         </div>
       </div>

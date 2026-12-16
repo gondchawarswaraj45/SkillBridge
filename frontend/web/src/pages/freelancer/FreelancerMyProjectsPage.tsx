@@ -196,6 +196,11 @@ export const FreelancerMyProjectsPage: React.FC = () => {
                         <FileCheck2 className="w-3.5 h-3.5" /> Contract Terms
                       </Button>
                     </Link>
+                    <Link to={`/freelancer/projects/${c.id}/monitoring`}>
+                      <Button variant="secondary" size="sm" className="gap-1.5">
+                        Monitoring &amp; EVM
+                      </Button>
+                    </Link>
                     <Link to={`/freelancer/projects/${c.id}`}>
                       <Button variant="primary" size="sm" className="gap-1.5">
                         Open Workspace <ArrowUpRight className="w-3.5 h-3.5" />

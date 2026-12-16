@@ -117,7 +117,6 @@ export const Footer: React.FC = () => {
               <li><Link to="/cookies" className="hover:text-brand-500 transition-colors">Cookie Policy</Link></li>
               <li><Link to="/contact" className="hover:text-brand-500 transition-colors">Contact Us</Link></li>
               <li><Link to="/support" className="hover:text-brand-500 transition-colors">Support</Link></li>
-              <li><Link to="/admin/login" className="hover:text-brand-500 transition-colors">Admin Portal</Link></li>
             </ul>
           </div>
         </div>

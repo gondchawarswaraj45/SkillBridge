@@ -59,11 +59,19 @@ export default function FreelancerProjectsScreen() {
                 <Text style={{ fontSize: 11, fontWeight: '800', color: palette.primary }}>{c.progress}%</Text>
               </View>
 
-              <PrimaryButton
-                label="Open Workspace →"
-                onPress={() => router.push(`/(freelancer)/workspace?contractId=${c.id}`)}
-                style={{ marginTop: 4 }}
-              />
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                <PrimaryButton
+                  label="Monitoring & EVM"
+                  variant="secondary"
+                  onPress={() => router.push(`/(freelancer)/monitoring?projectId=${c.id}`)}
+                  style={{ flex: 1 }}
+                />
+                <PrimaryButton
+                  label="Open Workspace →"
+                  onPress={() => router.push(`/(freelancer)/workspace?contractId=${c.id}`)}
+                  style={{ flex: 1 }}
+                />
+              </View>
             </Card>
           );
         })}

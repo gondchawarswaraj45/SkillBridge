@@ -151,6 +151,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({ activeSection, c
 
   const navItems = [
     { id: 'overview', label: 'Overview', href: overviewHref, icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+    { id: 'monitoring', label: 'AI Monitoring', href: `/${portalRole}/projects/${contract.id}/monitoring`, icon: <Activity className="w-3.5 h-3.5 text-brand-500" /> },
     { id: 'milestones', label: 'Milestones', href: `${basePath}/milestones`, icon: <Layers className="w-3.5 h-3.5" /> },
     { id: 'kanban', label: 'Tasks / Kanban', href: `${basePath}/kanban`, icon: <Kanban className="w-3.5 h-3.5" /> },
     { id: 'files', label: 'Files', href: `${basePath}/files`, icon: <FolderOpen className="w-3.5 h-3.5" /> },

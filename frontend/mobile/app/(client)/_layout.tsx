@@ -62,6 +62,7 @@ export default function ClientLayout() {
       <Tabs.Screen name="contracts" options={{ href: null }} />
       <Tabs.Screen name="ai" options={{ href: null }} />
       <Tabs.Screen name="workspace" options={{ href: null }} />
+      <Tabs.Screen name="monitoring" options={{ href: null }} />
       <Tabs.Screen name="messages" options={{ href: null }} />
       <Tabs.Screen name="meetings" options={{ href: null }} />
       <Tabs.Screen name="payments" options={{ href: null }} />

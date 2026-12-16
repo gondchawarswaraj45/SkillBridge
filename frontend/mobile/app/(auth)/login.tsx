@@ -36,19 +36,14 @@ export default function LoginScreen() {
   });
 
   const onSubmit = async (values: MobileLoginValues) => {
-    if (role !== 'ADMIN') {
-      const check = parseZodFormValues(loginSchema, values);
-      if (!check.valid) {
-        if (check.fieldErrors.email) {
-          setError('email', { message: check.fieldErrors.email.message });
-        }
-        if (check.fieldErrors.password) {
-          setError('password', { message: check.fieldErrors.password.message });
-        }
-        return;
+    const check = parseZodFormValues(loginSchema, values);
+    if (!check.valid) {
+      if (check.fieldErrors.email) {
+        setError('email', { message: check.fieldErrors.email.message });
       }
-    } else if (!values.email.trim() || !values.password) {
-      setError('email', { message: 'Enter admin username and password' });
+      if (check.fieldErrors.password) {
+        setError('password', { message: check.fieldErrors.password.message });
+      }
       return;
     }
 
@@ -60,9 +55,7 @@ export default function LoginScreen() {
         return;
       }
 
-      if (res.role === 'ADMIN') {
-        router.replace('/(admin)');
-      } else if (res.role === 'CLIENT') {
+      if (res.role === 'CLIENT') {
         router.replace('/(client)');
       } else {
         router.replace('/(freelancer)');
@@ -82,7 +75,7 @@ export default function LoginScreen() {
         </Text>
 
         <View style={[styles.roleTabs, { backgroundColor: palette.cardAlt }]}>
-          {(['FREELANCER', 'CLIENT', 'ADMIN'] as MobileRole[]).map((r) => {
+          {(['FREELANCER', 'CLIENT'] as MobileRole[]).map((r) => {
             const active = role === r;
             return (
               <TouchableOpacity
@@ -97,7 +90,7 @@ export default function LoginScreen() {
                     { color: active ? palette.primary : palette.textMuted },
                   ]}
                 >
-                  {r === 'FREELANCER' ? 'Freelancer' : r === 'CLIENT' ? 'Client' : 'Admin'}
+                  {r === 'FREELANCER' ? 'Freelancer' : 'Client'}
                 </Text>
               </TouchableOpacity>
             );
@@ -110,9 +103,9 @@ export default function LoginScreen() {
             name="email"
             render={({ field: { onChange, value } }) => (
               <FieldInput
-                label={role === 'ADMIN' ? 'Admin Username' : t('auth.email')}
-                placeholder={role === 'ADMIN' ? 'admin' : 'you@example.com'}
-                keyboardType={role === 'ADMIN' ? 'default' : 'email-address'}
+                label={t('auth.email')}
+                placeholder="you@example.com"
+                keyboardType="email-address"
                 autoCapitalize="none"
                 value={value}
                 onChangeText={onChange}
@@ -149,24 +142,22 @@ export default function LoginScreen() {
             label={
               submitting
                 ? 'Authenticating...'
-                : `${t('nav.login')} (${role === 'ADMIN' ? 'Admin' : role === 'CLIENT' ? 'Client' : 'Freelancer'})`
+                : `${t('nav.login')} (${role === 'CLIENT' ? 'Client' : 'Freelancer'})`
             }
             loading={submitting}
             onPress={() => void handleSubmit(onSubmit)()}
           />
 
-          {role !== 'ADMIN' && (
-            <TouchableOpacity
-              style={styles.linkRow}
-              onPress={() => router.push('/(auth)/register')}
-              activeOpacity={0.7}
-            >
-              <Text style={{ fontSize: 13, color: palette.textMuted }}>
-                New to SkillBridge?{' '}
-                <Text style={{ color: palette.primary, fontWeight: '700' }}>{t('auth.createAccount')}</Text>
-              </Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            style={styles.linkRow}
+            onPress={() => router.push('/(auth)/register')}
+            activeOpacity={0.7}
+          >
+            <Text style={{ fontSize: 13, color: palette.textMuted }}>
+              New to SkillBridge?{' '}
+              <Text style={{ color: palette.primary, fontWeight: '700' }}>{t('auth.createAccount')}</Text>
+            </Text>
+          </TouchableOpacity>
         </Card>
       </ScrollView>
     </ScreenContainer>

@@ -1,11 +1,20 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { PlatformProvider } from '@/context/PlatformContext';
 import { AppProvider } from '@/context/AppContext';
+import { MonitoringProvider } from '@/context/MonitoringContext';
+import { MonitoringDashboardPage } from '@/pages/monitoring/MonitoringDashboardPage';
+import { TimeMonitoringPage } from '@/pages/monitoring/TimeMonitoringPage';
+import { BudgetMonitoringPage } from '@/pages/monitoring/BudgetMonitoringPage';
+import { FeatureMonitoringPage, ChangeRequestsPage } from '@/pages/monitoring/FeatureAndChangePages';
+import { TaskMonitoringPage, MilestoneMonitoringPage } from '@/pages/monitoring/TaskAndMilestonePages';
+import { QualityMonitoringPage, ResourceMonitoringPage, RiskMonitoringPage } from '@/pages/monitoring/QualityResourceRiskPages';
+import { DeliverablesMonitoringPage, ActivityMonitoringPage, PerformanceMonitoringPage } from '@/pages/monitoring/DeliverablesActivityPerfPages';
+import { AiMonitoringAssistantPage } from '@/pages/monitoring/AiMonitoringAssistantPage';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { NetworkStatusMonitor } from '@/components/common/NetworkStatusMonitor';
 import { RoleGuard } from '@/components/common/RoleGuard';
@@ -229,7 +238,8 @@ export const App: React.FC = () => {
           <ToastProvider>
             <AuthProvider>
               <PlatformProvider>
-                <AppProvider>
+              <AppProvider>
+                <MonitoringProvider>
                   <BrowserRouter>
                     <NetworkStatusMonitor />
                     <Routes>
@@ -280,8 +290,9 @@ export const App: React.FC = () => {
                     <Route path="/ai-security" element={<AiScamSecurityCenterPage />} />
                     <Route path="/ai-security/project-analysis" element={<AiAnalyzeProjectRiskPage />} />
 
-                    {/* Auth, Verification & Status Module (Pages 17-26 + Admin Login) */}
+                    {/* Auth, Verification & Status Module (Pages 17-26 + Isolated Admin Login) */}
                     <Route path="/login" element={<LoginPage />} />
+                    <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
                     <Route path="/admin/login" element={<AdminLoginPage />} />
                     <Route path="/admin-login" element={<AdminLoginPage />} />
                     <Route path="/register" element={<RegisterChoicePage />} />
@@ -326,6 +337,20 @@ export const App: React.FC = () => {
                       <Route path="/freelancer/projects/:id/revisions" element={<WorkRevisionView />} />
                       <Route path="/freelancer/projects/:id/files" element={<ProjectFilesView />} />
                       <Route path="/freelancer/projects/:id/activity" element={<ProjectActivityView />} />
+                      <Route path="/freelancer/projects/:id/monitoring" element={<MonitoringDashboardPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/time" element={<TimeMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/budget" element={<BudgetMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/features" element={<FeatureMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/tasks" element={<TaskMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/milestones" element={<MilestoneMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/quality" element={<QualityMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/resources" element={<ResourceMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/risks" element={<RiskMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/deliverables" element={<DeliverablesMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/activity" element={<ActivityMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/performance" element={<PerformanceMonitoringPage />} />
+                      <Route path="/freelancer/projects/:id/monitoring/ai" element={<AiMonitoringAssistantPage />} />
+                      <Route path="/freelancer/projects/:id/change-requests" element={<ChangeRequestsPage />} />
                       <Route path="/freelancer/contracts/:id" element={<ContractDetailsView />} />
                       <Route path="/freelancer/contracts" element={<FreelancerContractsPage />} />
                       <Route path="/freelancer/earnings" element={<PaymentDashboardPage />} />
@@ -386,6 +411,20 @@ export const App: React.FC = () => {
                       <Route path="/client/projects/:id/revisions" element={<WorkRevisionView />} />
                       <Route path="/client/projects/:id/activity" element={<ProjectActivityView />} />
                       <Route path="/client/projects/:id/completion" element={<ProjectCompletionView />} />
+                      <Route path="/client/projects/:id/monitoring" element={<MonitoringDashboardPage />} />
+                      <Route path="/client/projects/:id/monitoring/time" element={<TimeMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/budget" element={<BudgetMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/features" element={<FeatureMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/tasks" element={<TaskMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/milestones" element={<MilestoneMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/quality" element={<QualityMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/resources" element={<ResourceMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/risks" element={<RiskMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/deliverables" element={<DeliverablesMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/activity" element={<ActivityMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/performance" element={<PerformanceMonitoringPage />} />
+                      <Route path="/client/projects/:id/monitoring/ai" element={<AiMonitoringAssistantPage />} />
+                      <Route path="/client/projects/:id/change-requests" element={<ChangeRequestsPage />} />
                       <Route path="/client/projects/:id" element={<ClientProjectDetailsPage />} />
                       <Route path="/client/projects" element={<ClientMyProjectsPage />} />
                       <Route path="/client/freelancers" element={<ClientFindFreelancersPage />} />
@@ -436,6 +475,19 @@ export const App: React.FC = () => {
                       <Route path="/admin/verifications" element={<AdminVerificationsPage />} />
                       <Route path="/admin/suspended-users" element={<AdminSuspendedUsersPage />} />
                       <Route path="/admin/project-moderation" element={<AdminProjectsPage />} />
+                      <Route path="/admin/projects/:id/monitoring" element={<MonitoringDashboardPage />} />
+                      <Route path="/admin/projects/:id/monitoring/time" element={<TimeMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/budget" element={<BudgetMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/features" element={<FeatureMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/tasks" element={<TaskMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/milestones" element={<MilestoneMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/quality" element={<QualityMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/resources" element={<ResourceMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/risks" element={<RiskMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/deliverables" element={<DeliverablesMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/activity" element={<ActivityMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/performance" element={<PerformanceMonitoringPage />} />
+                      <Route path="/admin/projects/:id/monitoring/ai" element={<AiMonitoringAssistantPage />} />
                       <Route path="/admin/projects/:id" element={<AdminProjectDetailPage />} />
                       <Route path="/admin/projects" element={<AdminProjectsPage />} />
                       <Route path="/admin/proposals" element={<AdminProposalsPage />} />
@@ -534,7 +586,8 @@ export const App: React.FC = () => {
                     <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                   </BrowserRouter>
-                </AppProvider>
+                </MonitoringProvider>
+              </AppProvider>
               </PlatformProvider>
             </AuthProvider>
           </ToastProvider>

@@ -56,6 +56,12 @@ export default function ClientMyProjectsScreen() {
             </Text>
             <View style={styles.actionRow}>
               <PrimaryButton
+                label="Monitoring"
+                variant="primary"
+                onPress={() => router.push(`/(client)/monitoring?projectId=${j.id}`)}
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
                 label="View Proposals"
                 variant="secondary"
                 onPress={() => router.push('/(client)/proposals')}

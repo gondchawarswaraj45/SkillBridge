@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, KeyRound, Lock, Shield } from 'lucide-react';
-import { AuthLayoutShell } from '@/pages/auth/AuthLayoutShell';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
@@ -26,7 +25,7 @@ export const AdminLoginPage: React.FC = () => {
     setError('');
 
     if (!identifier.trim() || !password) {
-      setError('Enter administrator username/email and password.');
+      setError('Enter administrator username and password.');
       return;
     }
 
@@ -51,32 +50,41 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <AuthLayoutShell
-      isAdmin
-      badgeText="Restricted Operator Console"
-      headline="Platform Governance, Dispute Mediation & Fraud Surveillance"
-      quote="Administrator sessions are isolated from public registration and protected with mandatory RBAC audits and fraud risk monitoring."
-      quoteAuthor="Trust & Security"
-      quoteRole="SkillBridge Governance Infrastructure"
-    >
-      <div className="space-y-6">
-        <div className="space-y-2">
+    <div className="dark min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base">
+              SB
+            </div>
+            <div>
+              <p className="font-extrabold text-base tracking-tight text-white leading-none">
+                Skill<span className="text-amber-400">Bridge</span>
+              </p>
+              <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
+                Restricted Admin Console
+              </p>
+            </div>
+          </div>
           <Badge variant="danger" size="sm">
-            <Shield className="w-3 h-3 mr-1" /> Admin Authentication Only
+            <Shield className="w-3 h-3 mr-1" /> Admin Only
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        </div>
+
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-extrabold text-white tracking-tight">
             Admin Console Login
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
-            Authorized operators only. Administrator accounts cannot be created via public signup.
+            Authorized system administrators only. Public navigation and self-service password recovery are disabled on this endpoint.
           </p>
         </div>
 
         <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-1">
           <p>
             <span className="font-bold">Operator Credentials:</span>{' '}
-            <code className="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 font-bold">admin</code> · Password{' '}
-            <code className="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 font-bold">admin123</code>
+            <code className="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 font-bold">admin</code> · Password{' '}
+            <code className="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 font-bold">admin123</code>
           </p>
           <p className="text-[11px] text-amber-300/80">Demo 2FA Code: 123456</p>
         </div>
@@ -90,22 +98,24 @@ export const AdminLoginPage: React.FC = () => {
 
         <form onSubmit={handleAdminSubmit} className="space-y-4">
           <Input
-            label="Admin Username or Email"
+            label="Admin Username"
             type="text"
             placeholder="admin"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
             required
+            className="bg-slate-950 border-slate-700 text-white placeholder:text-slate-500"
             leftIcon={<Shield className="w-4 h-4" />}
           />
 
           <Input
-            label="Operator Password"
+            label="Password"
             type={showPassword ? 'text' : 'password'}
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            className="bg-slate-950 border-slate-700 text-white placeholder:text-slate-500"
             leftIcon={<Lock className="w-4 h-4" />}
             rightIcon={
               <button
@@ -137,22 +147,16 @@ export const AdminLoginPage: React.FC = () => {
               placeholder="123456"
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value)}
+              className="bg-slate-950 border-slate-700 text-white placeholder:text-slate-500"
               leftIcon={<KeyRound className="w-4 h-4" />}
             />
           )}
 
           <Button type="submit" variant="primary" className="w-full py-3" isLoading={isLoading}>
-            Authenticate into Governance Console
+            Sign In to Admin Portal
           </Button>
         </form>
-
-        <div className="text-center text-xs text-slate-400">
-          Signing in as a Client or Freelancer?{' '}
-          <Link to="/login" className="font-bold text-amber-400 hover:underline">
-            Standard Login →
-          </Link>
-        </div>
       </div>
-    </AuthLayoutShell>
+    </div>
   );
 };

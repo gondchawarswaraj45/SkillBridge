@@ -142,6 +142,9 @@ export const ClientMyProjectsPage: React.FC = () => {
                           <Eye className="w-3.5 h-3.5" /> View Project
                         </Button>
                       </Link>
+                      <Link to={`/client/projects/${job.id}/monitoring`}>
+                        <Button size="sm" variant="secondary">Monitoring &amp; Control</Button>
+                      </Link>
                       <Link to={`/client/projects/${job.id}/proposals`}>
                         <Button size="sm" variant="primary">Manage Proposals</Button>
                       </Link>

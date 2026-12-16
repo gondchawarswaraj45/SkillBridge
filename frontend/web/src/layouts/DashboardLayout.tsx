@@ -112,6 +112,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       icon: <Briefcase className="w-4 h-4" />,
     },
     {
+      label: 'Project Monitoring',
+      href: '/freelancer/projects/1/monitoring',
+      matchPrefixes: ['/freelancer/projects/1/monitoring'],
+      icon: <FolderKanban className="w-4 h-4 text-brand-500" />,
+      badge: 'AI',
+    },
+    {
       label: 'My Portfolio',
       href: '/freelancer/portfolio',
       matchPrefixes: ['/freelancer/portfolio'],
@@ -200,6 +207,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       href: '/client/projects',
       matchPrefixes: ['/client/projects'],
       icon: <Briefcase className="w-4 h-4" />,
+    },
+    {
+      label: 'Project Monitoring',
+      href: '/client/projects/1/monitoring',
+      matchPrefixes: ['/client/projects/1/monitoring'],
+      icon: <FolderKanban className="w-4 h-4 text-brand-500" />,
+      badge: 'AI',
     },
     {
       label: t('sidebar.findTalent'),

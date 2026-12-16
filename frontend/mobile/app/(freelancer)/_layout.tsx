@@ -60,6 +60,7 @@ export default function FreelancerLayout() {
       <Tabs.Screen name="proposals" options={{ href: null }} />
       <Tabs.Screen name="job-detail" options={{ href: null }} />
       <Tabs.Screen name="workspace" options={{ href: null }} />
+      <Tabs.Screen name="monitoring" options={{ href: null }} />
       <Tabs.Screen name="messages" options={{ href: null }} />
       <Tabs.Screen name="meetings" options={{ href: null }} />
       <Tabs.Screen name="payments" options={{ href: null }} />

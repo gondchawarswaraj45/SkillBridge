@@ -106,7 +106,7 @@ export const MobileAdminGovernanceModule: React.FC = () => {
               onPress={() => {
                 setDrawerOpen(false);
                 logout();
-                router.replace('/(auth)/login');
+                router.replace('/(admin)/login');
               }}
             />
           </View>
