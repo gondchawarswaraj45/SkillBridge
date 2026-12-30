@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -99,6 +99,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [sidebarOpen]);
 
   const handleLogout = () => {
     addAuditLog(currentUser.name, 'ADMIN_LOGOUT', 'Admin Session', 'Administrator signed out.');
@@ -208,6 +217,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open admin sidebar"
+              aria-expanded={sidebarOpen}
               className="h-9 w-9 inline-flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Menu className="w-5 h-5" />

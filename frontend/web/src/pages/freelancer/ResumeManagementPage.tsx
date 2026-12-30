@@ -49,15 +49,28 @@ export const ResumeManagementPage: React.FC = () => {
       toast.info('No Resume Found', 'Upload a resume file first before downloading.');
       return;
     }
-    const content = `SkillBridge Stored Resume\nCandidate: ${freelancerProfile.fullName}\nFile: ${freelancerProfile.resumeFileName}\nSkills: ${freelancerProfile.skills.join(', ')}`;
+    const activeBlobFile = files.find((f) => f.file)?.file;
+    if (activeBlobFile) {
+      const url = URL.createObjectURL(activeBlobFile);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = activeBlobFile.name;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Resume Downloaded', `Saved original file: ${activeBlobFile.name}`);
+      return;
+    }
+    const baseName = freelancerProfile.resumeFileName.replace(/\.[^.]+$/, '');
+    const summaryName = `${baseName}_Summary.txt`;
+    const content = `SkillBridge Stored Resume Summary\nCandidate: ${freelancerProfile.fullName}\nSource File Reference: ${freelancerProfile.resumeFileName}\nSkills: ${freelancerProfile.skills.join(', ')}\n\nNote: Upload a PDF/DOCX file above to store and download original binary bytes.`;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = freelancerProfile.resumeFileName;
+    a.download = summaryName;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Resume Downloaded', freelancerProfile.resumeFileName);
+    toast.info('Downloaded Resume Summary', `No raw binary stored for demo reference; saved ${summaryName}.`);
   };
 
   const handleAnalyze = async () => {

@@ -1,16 +1,19 @@
 package com.skillbridge.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> {
 
     @Builder.Default
@@ -19,6 +22,8 @@ public class ApiResponse<T> {
     private String message;
 
     private T data;
+
+    private List<ApiErrorDetail> errors;
 
     @Builder.Default
     private Instant timestamp = Instant.now();
@@ -40,9 +45,16 @@ public class ApiResponse<T> {
         return ApiResponse.<T>builder()
                 .success(false)
                 .message(message)
-                .data(null)
+                .timestamp(Instant.now())
+                .build();
+    }
+
+    public static <T> ApiResponse<T> error(String message, List<ApiErrorDetail> errors) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .errors(errors)
                 .timestamp(Instant.now())
                 .build();
     }
 }
-

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { translate } from '@skillbridge/shared';
+import { BADGE_SOFT_COLORS } from '../constants/theme';
 import { useMobileApp } from '../context/MobileAppContext';
 
 export const ScreenContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -109,12 +110,13 @@ export const Badge: React.FC<{ label: string; tone?: BadgeTone }> = ({
   tone = 'primary',
 }) => {
   const { palette, isDark } = useMobileApp();
+  const soft = isDark ? BADGE_SOFT_COLORS.dark : BADGE_SOFT_COLORS.light;
   const colors: Record<BadgeTone, { bg: string; fg: string }> = {
-    primary: { bg: isDark ? '#312E81' : '#EEF2FF', fg: palette.primary },
-    secondary: { bg: isDark ? '#4C1D95' : '#F5F3FF', fg: palette.secondary },
-    success: { bg: isDark ? '#064E3B' : '#ECFDF5', fg: palette.success },
-    warning: { bg: isDark ? '#78350F' : '#FFFBEB', fg: palette.warning },
-    danger: { bg: isDark ? '#7F1D1D' : '#FEF2F2', fg: palette.danger },
+    primary: { bg: soft.primary, fg: palette.primary },
+    secondary: { bg: soft.secondary, fg: palette.secondary },
+    success: { bg: soft.success, fg: palette.success },
+    warning: { bg: soft.warning, fg: palette.warning },
+    danger: { bg: soft.danger, fg: palette.danger },
     neutral: { bg: palette.cardAlt, fg: palette.textMuted },
   };
 

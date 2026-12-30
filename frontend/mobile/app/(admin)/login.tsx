@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenContainer, PrimaryButton } from '../../components/ui';
+import { ADMIN_THEME } from '../../constants/theme';
 import { useMobileApp } from '../../context/MobileAppContext';
 
 export default function AdminMobileLoginScreen() {
@@ -65,7 +66,7 @@ export default function AdminMobileLoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="admin"
-              placeholderTextColor="#64748B"
+              placeholderTextColor={ADMIN_THEME.placeholder}
               autoCapitalize="none"
               value={username}
               onChangeText={setUsername}
@@ -77,7 +78,7 @@ export default function AdminMobileLoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="••••••••"
-              placeholderTextColor="#64748B"
+              placeholderTextColor={ADMIN_THEME.placeholder}
               secureTextEntry
               value={password}
               onChangeText={setPassword}
@@ -98,15 +99,15 @@ export default function AdminMobileLoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: '#020617',
+    backgroundColor: ADMIN_THEME.bg,
     padding: 20,
     justifyContent: 'center',
   },
   card: {
-    backgroundColor: '#0F172A',
+    backgroundColor: ADMIN_THEME.surface,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: ADMIN_THEME.border,
     padding: 22,
     gap: 14,
   },
@@ -115,40 +116,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
+    borderBottomColor: ADMIN_THEME.border,
     paddingBottom: 14,
   },
   logoBadge: {
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: '#F59E0B',
+    backgroundColor: ADMIN_THEME.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoText: { fontWeight: '800', color: '#020617', fontSize: 15 },
-  brandText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
-  subBrandText: { color: '#94A3B8', fontSize: 11, fontWeight: '600' },
-  title: { color: '#FFFFFF', fontSize: 22, fontWeight: '800', marginTop: 4 },
-  subtitle: { color: '#94A3B8', fontSize: 12, lineHeight: 18 },
+  logoText: { fontWeight: '800', color: ADMIN_THEME.bg, fontSize: 15 },
+  brandText: { color: ADMIN_THEME.text, fontWeight: '800', fontSize: 16 },
+  subBrandText: { color: ADMIN_THEME.textMuted, fontSize: 11, fontWeight: '600' },
+  title: { color: ADMIN_THEME.text, fontSize: 22, fontWeight: '800', marginTop: 4 },
+  subtitle: { color: ADMIN_THEME.textMuted, fontSize: 12, lineHeight: 18 },
   credBox: {
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    backgroundColor: ADMIN_THEME.accentSoft,
+    borderColor: ADMIN_THEME.accentBorder,
     borderWidth: 1,
     borderRadius: 10,
     padding: 10,
   },
-  credText: { color: '#FCD34D', fontSize: 12, fontWeight: '700' },
+  credText: { color: ADMIN_THEME.accentText, fontSize: 12, fontWeight: '700' },
   fieldGroup: { gap: 6 },
-  label: { color: '#CBD5E1', fontSize: 12, fontWeight: '700' },
+  label: { color: ADMIN_THEME.textSubtle, fontSize: 12, fontWeight: '700' },
   input: {
-    backgroundColor: '#020617',
-    borderColor: '#334155',
+    backgroundColor: ADMIN_THEME.bg,
+    borderColor: ADMIN_THEME.inputBorder,
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    color: '#FFFFFF',
+    color: ADMIN_THEME.text,
     fontSize: 14,
   },
 });

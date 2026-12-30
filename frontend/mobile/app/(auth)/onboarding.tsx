@@ -13,10 +13,18 @@ export default function OnboardingWizardScreen() {
 
   const [title, setTitle] = useState(myProfile.title);
   const [skills, setSkills] = useState(myProfile.skills.join(', '));
+  const [experience, setExperience] = useState('3+ Years Full-Stack & Cloud Engineering');
+  const [education, setEducation] = useState('B.E. Computer Engineering');
+  const [githubUrl, setGithubUrl] = useState('https://github.com/skillbridge-member');
+  const [linkedinUrl, setLinkedinUrl] = useState('https://linkedin.com/in/skillbridge-member');
+  const [resumeRef, setResumeRef] = useState('Resume_2026.pdf');
   const [hourlyRate, setHourlyRate] = useState(String(myProfile.hourlyRate));
   const [location, setLocation] = useState(isClient ? clientProfile.location : myProfile.location);
   const [companyName, setCompanyName] = useState(clientProfile.companyName);
   const [industry, setIndustry] = useState(clientProfile.industry);
+  const [companySize, setCompanySize] = useState('25-100 Employees');
+  const [website, setWebsite] = useState('https://company.example.com');
+  const [hiringBudget, setHiringBudget] = useState('₹50,000 – ₹2,50,000 / project');
   const [aiAudit, setAiAudit] = useState('');
 
   const handleFinish = () => {
@@ -71,6 +79,8 @@ export default function OnboardingWizardScreen() {
             <View style={{ marginTop: 8 }}>
               <FieldInput label="Professional Headline" value={title} onChangeText={setTitle} />
               <FieldInput label="Skills (comma-separated)" value={skills} onChangeText={setSkills} />
+              <FieldInput label="Experience Summary" value={experience} onChangeText={setExperience} />
+              <FieldInput label="Education" value={education} onChangeText={setEducation} />
             </View>
           )}
 
@@ -78,34 +88,46 @@ export default function OnboardingWizardScreen() {
             <View style={{ marginTop: 8 }}>
               <FieldInput label="Company Name" value={companyName} onChangeText={setCompanyName} />
               <FieldInput label="Primary Industry" value={industry} onChangeText={setIndustry} />
+              <FieldInput label="Company Size" value={companySize} onChangeText={setCompanySize} />
+              <FieldInput label="Company Website" value={website} onChangeText={setWebsite} autoCapitalize="none" />
             </View>
           )}
 
           {step === 3 && !isClient && (
-            <View style={{ marginTop: 8, gap: 10 }}>
+            <View style={{ marginTop: 8, gap: 6 }}>
               <FieldInput
                 label="Hourly Rate ($ USD)"
                 value={hourlyRate}
                 onChangeText={setHourlyRate}
                 keyboardType="numeric"
               />
+              <FieldInput label="Resume File Reference" value={resumeRef} onChangeText={setResumeRef} />
+              <FieldInput label="GitHub Profile URL" value={githubUrl} onChangeText={setGithubUrl} autoCapitalize="none" />
+              <FieldInput label="LinkedIn Profile URL" value={linkedinUrl} onChangeText={setLinkedinUrl} autoCapitalize="none" />
+            </View>
+          )}
+
+          {step === 3 && isClient && (
+            <View style={{ marginTop: 8, gap: 6 }}>
+              <Text style={[styles.heading, { color: palette.text }]}>Hiring Preferences</Text>
+              <FieldInput label="Typical Project Budget" value={hiringBudget} onChangeText={setHiringBudget} />
+              <Text style={{ fontSize: 12, color: palette.textMuted, lineHeight: 18 }}>
+                We use this range to prioritize vetted specialists matched to your milestone capacity.
+              </Text>
+            </View>
+          )}
+
+          {step === 4 && !isClient && (
+            <View style={{ marginTop: 8, gap: 10 }}>
+              <Text style={[styles.heading, { color: palette.text }]}>AI Resume &amp; Skill Readiness</Text>
               <PrimaryButton
                 label="Run AI Resume & Skill Audit"
                 variant="secondary"
-                onPress={() => setAiAudit(runAiTool('Resume Analyzer', skills))}
+                onPress={() => setAiAudit(runAiTool('Resume Analyzer', `${title} ${skills} ${experience}`))}
               />
               {aiAudit ? (
                 <Text style={{ fontSize: 12, color: palette.textMuted, lineHeight: 18 }}>{aiAudit}</Text>
               ) : null}
-            </View>
-          )}
-
-          {((step === 3 && isClient) || (step === 4 && !isClient)) && (
-            <View style={{ marginTop: 8, gap: 6 }}>
-              <Text style={[styles.heading, { color: palette.text }]}>Ready to Launch</Text>
-              <Text style={{ fontSize: 13, color: palette.textMuted }}>
-                Review your details and enter your mobile workspace dashboard.
-              </Text>
             </View>
           )}
 
@@ -116,6 +138,15 @@ export default function OnboardingWizardScreen() {
                 {isClient ? companyName : title}
               </Text>
               <Text style={{ fontSize: 12, color: palette.textMuted }}>Location: {location}</Text>
+              {isClient ? (
+                <Text style={{ fontSize: 12, color: palette.textMuted }}>
+                  {industry} · {companySize} · {hiringBudget}
+                </Text>
+              ) : (
+                <Text style={{ fontSize: 12, color: palette.textMuted }}>
+                  Rate: ${hourlyRate}/hr · {education} · CV: {resumeRef}
+                </Text>
+              )}
             </View>
           )}
 
@@ -143,8 +174,8 @@ export default function OnboardingWizardScreen() {
 const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40 },
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  track: { height: 7, borderRadius: 99, overflow: 'hidden', marginVertical: 8 },
-  fill: { height: '100%', borderRadius: 99 },
-  heading: { fontSize: 18, fontWeight: '800' },
-  btnRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  track: { height: 6, borderRadius: 4, overflow: 'hidden', marginVertical: 10 },
+  fill: { height: '100%', borderRadius: 4 },
+  heading: { fontSize: 17, fontWeight: '800' },
+  btnRow: { flexDirection: 'row', gap: 10, marginTop: 18 },
 });

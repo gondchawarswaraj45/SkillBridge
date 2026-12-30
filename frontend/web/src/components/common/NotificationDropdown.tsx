@@ -20,8 +20,15 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ alig
         setOpen(false);
       }
     };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onEsc);
+    };
   }, []);
 
   const viewAllPath =
@@ -37,6 +44,8 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ alig
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Notifications"
+        aria-expanded={open}
+        aria-haspopup="menu"
         className="h-9 w-9 inline-flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 relative transition-colors shrink-0"
       >
         <Bell className="w-4 h-4" />

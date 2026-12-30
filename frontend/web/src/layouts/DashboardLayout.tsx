@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -67,6 +67,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const { unreadNotificationsCount } = usePlatform();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [sidebarOpen]);
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -558,6 +567,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation drawer"
+              aria-expanded={sidebarOpen}
               className="h-9 w-9 inline-flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
             >
               <Menu className="w-5 h-5" />

@@ -17,8 +17,15 @@ export const ProfileDropdown: React.FC = () => {
     const handleOutside = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', onEsc);
+    };
   }, []);
 
   const profilePath =
@@ -52,6 +59,8 @@ export const ProfileDropdown: React.FC = () => {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 rounded-xl p-1 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         aria-label="Open profile menu"
+        aria-expanded={open}
+        aria-haspopup="menu"
       >
         <Avatar name={currentUser.name} size="sm" status="online" />
       </button>

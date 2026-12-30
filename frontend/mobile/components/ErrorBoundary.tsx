@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { translate } from '@skillbridge/shared';
+import { ERROR_THEME } from '../constants/theme';
 
 interface State {
   hasError: boolean;
@@ -47,26 +48,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#0F172A',
+    backgroundColor: ERROR_THEME.bg,
   },
   card: {
     width: '100%',
     borderRadius: 20,
     padding: 24,
-    backgroundColor: '#1E293B',
+    backgroundColor: ERROR_THEME.card,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: ERROR_THEME.border,
     gap: 10,
   },
-  title: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
-  body: { color: '#CBD5E1', fontSize: 13, lineHeight: 19 },
-  code: { color: '#FCA5A5', fontSize: 11, fontFamily: 'monospace' },
+  title: { color: ERROR_THEME.text, fontSize: 18, fontWeight: '800' },
+  body: { color: ERROR_THEME.body, fontSize: 13, lineHeight: 19 },
+  code: { color: ERROR_THEME.error, fontSize: 11, fontFamily: 'monospace' },
   button: {
     marginTop: 6,
-    backgroundColor: '#5146E5',
+    backgroundColor: ERROR_THEME.action,
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: 'center',
   },
-  buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  buttonText: { color: ERROR_THEME.text, fontSize: 13, fontWeight: '800' },
 });

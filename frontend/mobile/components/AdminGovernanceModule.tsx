@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Modal, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMobileApp } from '../context/MobileAppContext';
+import { ADMIN_THEME, BADGE_SOFT_COLORS } from '../constants/theme';
 import { ScreenContainer, Card, PrimaryButton, FilterChip } from './ui';
 import {
   AdminDashboardSection,
@@ -51,14 +52,14 @@ export const MobileAdminGovernanceModule: React.FC = () => {
 
   return (
     <ScreenContainer>
-      <View style={[styles.topBar, { backgroundColor: '#0F172A', borderBottomColor: '#1E293B' }]}>
+      <View style={[styles.topBar, { backgroundColor: ADMIN_THEME.surface, borderBottomColor: ADMIN_THEME.border }]}>
         <View style={styles.topLeft}>
           <TouchableOpacity
             onPress={() => setDrawerOpen(true)}
             style={styles.menuBtn}
             accessibilityLabel="Open admin drawer"
           >
-            <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '800' }}>☰</Text>
+            <Text style={{ color: ADMIN_THEME.text, fontSize: 20, fontWeight: '800' }}>☰</Text>
           </TouchableOpacity>
           <View>
             <Text style={styles.brandTitle}>SkillBridge Admin</Text>
@@ -77,7 +78,7 @@ export const MobileAdminGovernanceModule: React.FC = () => {
             <View style={styles.drawerHeader}>
               <Text style={styles.drawerBrand}>ADMIN CONSOLE</Text>
               <TouchableOpacity onPress={() => setDrawerOpen(false)}>
-                <Text style={{ color: '#94A3B8', fontSize: 18, fontWeight: '800' }}>✕</Text>
+                <Text style={{ color: ADMIN_THEME.textMuted, fontSize: 18, fontWeight: '800' }}>✕</Text>
               </TouchableOpacity>
             </View>
 
@@ -91,10 +92,10 @@ export const MobileAdminGovernanceModule: React.FC = () => {
                       setSection(item.key);
                       setDrawerOpen(false);
                     }}
-                    style={[styles.drawerItem, active && { backgroundColor: '#4F46E5' }]}
+                    style={[styles.drawerItem, active && { backgroundColor: ADMIN_THEME.primaryAction }]}
                   >
-                    <Text style={{ color: '#FFFFFF', fontSize: 15, width: 22 }}>{item.icon}</Text>
-                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>{item.label}</Text>
+                    <Text style={{ color: ADMIN_THEME.text, fontSize: 15, width: 22 }}>{item.icon}</Text>
+                    <Text style={{ color: ADMIN_THEME.text, fontWeight: '700', fontSize: 13 }}>{item.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -127,11 +128,11 @@ export const MobileAdminGovernanceModule: React.FC = () => {
         </ScrollView>
 
         {banner ? (
-          <Card style={{ backgroundColor: '#064E3B', borderColor: palette.success }}>
+          <Card style={{ backgroundColor: BADGE_SOFT_COLORS.dark.success, borderColor: palette.success }}>
             <View style={styles.rowBetween}>
-              <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700', flex: 1 }}>{banner}</Text>
+              <Text style={{ color: ADMIN_THEME.text, fontSize: 12, fontWeight: '700', flex: 1 }}>{banner}</Text>
               <TouchableOpacity onPress={() => setBanner(null)}>
-                <Text style={{ color: '#D1FAE5', fontWeight: '800', fontSize: 12 }}>OK</Text>
+                <Text style={{ color: ADMIN_THEME.textSubtle, fontWeight: '800', fontSize: 12 }}>OK</Text>
               </TouchableOpacity>
             </View>
           </Card>
@@ -165,24 +166,24 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#1E293B',
+    backgroundColor: ADMIN_THEME.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-  brandSub: { color: '#F59E0B', fontSize: 11, fontWeight: '700' },
+  brandTitle: { color: ADMIN_THEME.text, fontSize: 15, fontWeight: '800' },
+  brandSub: { color: ADMIN_THEME.accent, fontSize: 11, fontWeight: '700' },
   themeBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#1E293B',
+    backgroundColor: ADMIN_THEME.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   drawerOverlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(2, 6, 23, 0.7)' },
   drawerPanel: {
     width: 270,
-    backgroundColor: '#0F172A',
+    backgroundColor: ADMIN_THEME.surface,
     paddingTop: 48,
     paddingHorizontal: 16,
     paddingBottom: 24,
@@ -195,9 +196,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
+    borderBottomColor: ADMIN_THEME.border,
   },
-  drawerBrand: { color: '#F59E0B', fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  drawerBrand: { color: ADMIN_THEME.accent, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
   drawerItem: {
     flexDirection: 'row',
     alignItems: 'center',

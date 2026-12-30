@@ -70,3 +70,46 @@ export const DARK_PALETTE: MobilePalette = {
 export function getPalette(isDark: boolean): MobilePalette {
   return isDark ? DARK_PALETTE : LIGHT_PALETTE;
 }
+
+export const ADMIN_THEME = {
+  bg: '#020617',
+  surface: '#0F172A',
+  border: '#1E293B',
+  inputBorder: '#334155',
+  accent: '#F59E0B',
+  accentSoft: 'rgba(245, 158, 11, 0.12)',
+  accentBorder: 'rgba(245, 158, 11, 0.35)',
+  accentText: '#FCD34D',
+  text: '#FFFFFF',
+  textSubtle: '#CBD5E1',
+  textMuted: '#94A3B8',
+  placeholder: '#64748B',
+  primaryAction: '#4F46E5',
+};
+
+export const BADGE_SOFT_COLORS = {
+  dark: {
+    primary: '#312E81',
+    secondary: '#4C1D95',
+    success: '#064E3B',
+    warning: '#78350F',
+    danger: '#7F1D1D',
+  },
+  light: {
+    primary: '#EEF2FF',
+    secondary: '#F5F3FF',
+    success: '#ECFDF5',
+    warning: '#FFFBEB',
+    danger: '#FEF2F2',
+  },
+};
+
+export const ERROR_THEME = {
+  bg: '#0F172A',
+  card: '#1E293B',
+  border: '#334155',
+  text: '#FFFFFF',
+  body: '#CBD5E1',
+  error: '#FCA5A5',
+  action: '#5146E5',
+};

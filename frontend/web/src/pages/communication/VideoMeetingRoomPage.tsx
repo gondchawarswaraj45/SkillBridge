@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Copy,
@@ -56,6 +56,87 @@ export const VideoMeetingRoomPage: React.FC = () => {
   const [audioOn, setAudioOn] = useState(true);
   const [screenSharing, setScreenSharing] = useState(false);
   const [sideTab, setSideTab] = useState<'chat' | 'participants'>('chat');
+  const [mediaNotice, setMediaNotice] = useState<string>('');
+  const [hasLiveCam, setHasLiveCam] = useState(false);
+
+  const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const screenVideoRef = useRef<HTMLVideoElement | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const screenStreamRef = useRef<MediaStream | null>(null);
+
+  const stopAllMedia = useCallback(() => {
+    localStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+    localStreamRef.current = null;
+    screenStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+    screenStreamRef.current = null;
+    setHasLiveCam(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const initMedia = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        if (active) setMediaNotice('Camera/Mic API unavailable in this browser context — using preview mode.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        if (!active) {
+          stream.getTracks().forEach((tr) => tr.stop());
+          return;
+        }
+        localStreamRef.current = stream;
+        if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+        setHasLiveCam(true);
+      } catch {
+        if (active) setMediaNotice('Camera/Mic permission not granted — continue with avatar preview or allow device access.');
+      }
+    };
+    void initMedia();
+    return () => {
+      active = false;
+      stopAllMedia();
+    };
+  }, [stopAllMedia]);
+
+  useEffect(() => {
+    localStreamRef.current?.getAudioTracks().forEach((tr) => {
+      tr.enabled = micOn;
+    });
+  }, [micOn]);
+
+  useEffect(() => {
+    localStreamRef.current?.getVideoTracks().forEach((tr) => {
+      tr.enabled = videoOn;
+    });
+  }, [videoOn]);
+
+  const toggleScreenShare = async () => {
+    if (screenSharing) {
+      screenStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+      screenStreamRef.current = null;
+      if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
+      setScreenSharing(false);
+      return;
+    }
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      setScreenSharing(true);
+      setMediaNotice('Display capture unavailable — showing simulated share preview.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      screenStreamRef.current = stream;
+      if (screenVideoRef.current) screenVideoRef.current.srcObject = stream;
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        setScreenSharing(false);
+        screenStreamRef.current = null;
+      });
+      setScreenSharing(true);
+    } catch {
+      toast.info('Screen Share Cancelled', 'No screen or window was selected.');
+    }
+  };
 
   const [roomChat, setRoomChat] = useState<RoomChatMsg[]>([
     {
@@ -96,6 +177,7 @@ export const VideoMeetingRoomPage: React.FC = () => {
   };
 
   const handleLeaveAndSummarize = () => {
+    stopAllMedia();
     updateMeetingStatus(meeting.id, 'ENDED');
     generateMeetingSummary(meeting.id);
     navigate(`${meetingsBase}/${meeting.id}/summary`);
@@ -132,14 +214,21 @@ export const VideoMeetingRoomPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Video Stage */}
           <div className="lg:col-span-8 space-y-4">
+            {mediaNotice && (
+              <div className="px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+                {mediaNotice}
+              </div>
+            )}
             <div className="aspect-video w-full rounded-3xl bg-slate-950 relative overflow-hidden shadow-2xl border border-slate-800 flex items-center justify-center p-6">
               {screenSharing ? (
-                <div className="text-center text-white space-y-2 max-w-md">
-                  <Badge variant="secondary" size="sm">Screen Sharing Active</Badge>
-                  <p className="font-extrabold text-lg">Sharing IDE &amp; Milestone Preview Window</p>
-                  <p className="text-xs text-slate-400">
-                    All participants can view your screen in 1080p @ 60fps.
-                  </p>
+                <div className="w-full h-full flex flex-col items-center justify-center text-center text-white space-y-2">
+                  <video ref={screenVideoRef} autoPlay playsInline className="w-full h-full object-contain rounded-2xl" />
+                  {!screenStreamRef.current && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center space-y-2">
+                      <Badge variant="secondary" size="sm">Screen Sharing Active</Badge>
+                      <p className="font-extrabold text-lg">Sharing IDE &amp; Milestone Preview Window</p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="text-center text-white space-y-3">
@@ -152,10 +241,12 @@ export const VideoMeetingRoomPage: React.FC = () => {
               )}
 
               <div className="absolute bottom-4 right-4 w-36 sm:w-48 aspect-video rounded-2xl bg-slate-800 border-2 border-brand-500 overflow-hidden shadow-lg flex items-center justify-center">
-                {videoOn ? (
+                {videoOn && hasLiveCam ? (
+                  <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+                ) : videoOn ? (
                   <div className="text-center text-white p-2">
                     <p className="text-[11px] font-bold truncate">{currentUser.name} (You)</p>
-                    <span className="text-[10px] text-emerald-400">1080p HD · {micOn ? 'Mic On' : 'Muted'}</span>
+                    <span className="text-[10px] text-emerald-400">Preview · {micOn ? 'Mic On' : 'Muted'}</span>
                   </div>
                 ) : (
                   <div className="text-center text-slate-400">
@@ -183,7 +274,7 @@ export const VideoMeetingRoomPage: React.FC = () => {
                 {audioOn ? 'Speaker On' : 'Muted'}
               </Button>
 
-              <Button variant={screenSharing ? 'secondary' : 'outline'} onClick={() => setScreenSharing(!screenSharing)} className="gap-2">
+              <Button variant={screenSharing ? 'secondary' : 'outline'} onClick={() => void toggleScreenShare()} className="gap-2">
                 <Monitor className="w-4 h-4" />
                 {screenSharing ? 'Stop Share' : 'Share Screen'}
               </Button>
