@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     Page<AuditLog> findAllByOrderByCreatedAtDesc(Pageable pageable);
     Page<AuditLog> findByActorIdOrderByCreatedAtDesc(Long actorId, Pageable pageable);
+    Page<AuditLog> findByActionOrderByCreatedAtDescIdDesc(String action, Pageable pageable);
+    long countByAction(String action);
 }

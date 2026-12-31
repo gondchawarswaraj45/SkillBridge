@@ -70,6 +70,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/admin/auth/login",
+                                "/api/v1/payments/webhooks/**",
                                 "/ws/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/projects/my").authenticated()

@@ -1,0 +1,7 @@
+.gradle
+build
+bin
+uploads
+*.log
+.env
+.DS_Store

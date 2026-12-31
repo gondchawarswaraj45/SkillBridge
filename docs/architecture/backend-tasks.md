@@ -69,8 +69,9 @@ Cadence: Execute **one task at a time**, running a **Checkpoint Audit & Correcti
 
 ## Checkpoint 6 (`T26`–`T30`): RAG/Tools AI, Escrow/Payments, Admin Governance & Cutover
 
-- [ ] **T26 — `EmbeddingModel` + `VectorStore` Semantic Talent Matching & AI Meeting Summaries**
-- [ ] **T27 — Grounded `@Tool` AI Monitoring Assistant (`/ai/chat`) + Daily/Weekly/Monthly AI Reports**
-- [ ] **T28 — `EscrowService`, Razorpay/Cashfree Sandbox + HMAC Idempotent Webhooks, Withdrawals & Alerts**
-- [ ] **T29 — Admin Governance APIs (`Review`, `Dispute`, `ScamReport`, `SupportTicket`, Read-Only Monitoring, AI Logs & Analytics)**
-- [ ] **T30 — Full Integration Suite, Dockerfile/`docker-compose.yml`, Env Guide & Final Checkpoint #6 Audit**
+- [x] **T26 — `EmbeddingModel` + `VectorStore` Semantic Talent Matching & AI Meeting Summaries**
+- [x] **T27 — Grounded `@Tool` AI Monitoring Assistant (`/ai/chat`) + Daily/Weekly/Monthly AI Reports**
+- [x] **T28 — `EscrowService`, Razorpay/Cashfree Sandbox + HMAC Idempotent Webhooks, Withdrawals & Alerts**
+- [x] **T29 — Admin Governance APIs (`Review`, `Dispute`, `ScamReport`, `SupportTicket`, Read-Only Monitoring, AI Logs & Analytics)**
+- [x] **T30 — Full Integration Suite, Dockerfile/`docker-compose.yml`, Env Guide & Final Checkpoint #6 Audit**
+  - **CHECKPOINT #6 [PASSED — 30/30 COMPLETE]:** `.\gradlew.bat clean bootJar test --no-daemon` -> **`BUILD SUCCESSFUL in 1m 19s`** (`exit 0`, zero warnings/errors), packaged `skillbridge-0.0.1-SNAPSHOT.jar` (`72,696,429` bytes), **`TEST_SUITES=32 TOTAL_TESTS=42 FAILURES=0 ERRORS=0 SKIPPED=0`**, **`TOTAL_TABLES=53 MAPPED_TO_JPA=53 UNMAPPED=0`**, **`31` controllers / `169` mapped REST & STOMP endpoints**, zero spoofable headers, zero remaining stubs, `NoResourceFoundException -> 404` handler added, `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example`, and `deployment-and-cutover-guide.md` complete.
