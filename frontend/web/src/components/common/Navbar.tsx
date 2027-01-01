@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/utils/cn';
 import type { TranslationKey } from '@skillbridge/shared';
+import brandMark from '@/assets/skillbridge-mark.png';
 
 const NAV_LINKS: Array<{ key: TranslationKey; to: string; paths: string[] }> = [
   { key: 'nav.home', to: '/', paths: ['/'] },
@@ -58,9 +59,11 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-base shadow-soft-sm transition-transform group-hover:scale-105">
-            SB
-          </div>
+          <img
+            src={brandMark}
+            alt="SkillBridge logo"
+            className="w-9 h-9 rounded-xl object-cover shadow-soft-sm transition-transform duration-200 group-hover:scale-105"
+          />
           <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
             Skill<span className="text-brand-500">Bridge</span>
           </span>

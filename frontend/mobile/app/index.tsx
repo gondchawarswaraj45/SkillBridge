@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
@@ -13,10 +14,10 @@ import {
   Card,
   Badge,
   PrimaryButton,
-  StatTile,
 } from '../components/ui';
 import { useMobileApp } from '../context/MobileAppContext';
 import { useMobileTranslation } from '../hooks/useMobileTranslation';
+import { AnimatedCountText, FadeSlideIn, FloatView, PressableScale, PulseDot } from '../components/Motion';
 import type { SupportedLanguage } from '@skillbridge/shared';
 
 export default function WelcomeScreen() {
@@ -40,9 +41,11 @@ export default function WelcomeScreen() {
         {/* Clean Mobile Public Navbar */}
         <View style={[styles.topNav, { borderBottomColor: palette.border }]}>
           <View style={styles.brandRow}>
-            <View style={[styles.logoBadge, { backgroundColor: palette.primary }]}>
-              <Text style={styles.logoText}>SB</Text>
-            </View>
+            <Image
+              source={require('../assets/skillbridge-mark.png')}
+              style={styles.logoImage}
+              resizeMode="cover"
+            />
             <Text style={[styles.brandName, { color: palette.text }]}>
               Skill<Text style={{ color: palette.primary }}>Bridge</Text>
             </Text>
@@ -96,34 +99,41 @@ export default function WelcomeScreen() {
         </View>
 
         {/* Hero Section */}
-        <Card style={{ backgroundColor: palette.primary, borderColor: palette.primary, padding: 20 }}>
-          <Badge label={t('hero.badge')} tone="secondary" />
-          <Text style={styles.heroTitle}>
-            {t('hero.titleStart')} {t('hero.titleHighlight')}
-          </Text>
-          <Text style={styles.heroSub}>{t('hero.subtitle')}</Text>
-          <View style={styles.heroBtnRow}>
-            <TouchableOpacity
-              onPress={() => router.push('/(public)/projects')}
-              style={styles.heroWhiteBtn}
-            >
-              <Text style={{ color: palette.primary, fontWeight: '800', fontSize: 13 }}>
-                {t('hero.findWork')}
+        <FadeSlideIn delay={40} distance={18}>
+          <FloatView offset={4} duration={3200}>
+            <Card style={{ backgroundColor: palette.primary, borderColor: palette.primary, padding: 20 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <PulseDot color="#34D399" size={8} />
+                <Badge label={t('hero.badge')} tone="secondary" />
+              </View>
+              <Text style={styles.heroTitle}>
+                {t('hero.titleStart')} {t('hero.titleHighlight')}
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => router.push('/(public)/freelancers')}
-              style={styles.heroGlassBtn}
-            >
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>
-                {t('hero.hireTalent')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </Card>
+              <Text style={styles.heroSub}>{t('hero.subtitle')}</Text>
+              <View style={styles.heroBtnRow}>
+                <PressableScale
+                  onPress={() => router.push('/(public)/projects')}
+                  style={styles.heroWhiteBtn}
+                >
+                  <Text style={{ color: palette.primary, fontWeight: '800', fontSize: 13 }}>
+                    {t('hero.findWork')}
+                  </Text>
+                </PressableScale>
+                <PressableScale
+                  onPress={() => router.push('/(public)/freelancers')}
+                  style={styles.heroGlassBtn}
+                >
+                  <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>
+                    {t('hero.hireTalent')}
+                  </Text>
+                </PressableScale>
+              </View>
+            </Card>
+          </FloatView>
+        </FadeSlideIn>
 
         {/* Marketplace Quick Search */}
-        <Card>
+        <Card animated delay={120}>
           <Text style={[styles.cardHeading, { color: palette.text }]}>Search Marketplace</Text>
           <View style={styles.searchRow}>
             <TextInput
@@ -151,9 +161,36 @@ export default function WelcomeScreen() {
 
         {/* Live Platform Metrics */}
         <View style={styles.row}>
-          <StatTile label="Freelancers" value="1,487+" accent={palette.primary} />
-          <StatTile label="Projects" value="314+" accent={palette.success} />
-          <StatTile label="Completed" value="840+" accent={palette.secondary} />
+          <FadeSlideIn delay={180} style={{ flex: 1 }}>
+            <View style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border, padding: 12 }]}>
+              <AnimatedCountText
+                value={1487}
+                suffix="+"
+                style={{ fontSize: 16, fontWeight: '800', color: palette.primary }}
+              />
+              <Text style={{ fontSize: 11, color: palette.textMuted, marginTop: 2 }}>Freelancers</Text>
+            </View>
+          </FadeSlideIn>
+          <FadeSlideIn delay={240} style={{ flex: 1 }}>
+            <View style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border, padding: 12 }]}>
+              <AnimatedCountText
+                value={314}
+                suffix="+"
+                style={{ fontSize: 16, fontWeight: '800', color: palette.success }}
+              />
+              <Text style={{ fontSize: 11, color: palette.textMuted, marginTop: 2 }}>Projects</Text>
+            </View>
+          </FadeSlideIn>
+          <FadeSlideIn delay={300} style={{ flex: 1 }}>
+            <View style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border, padding: 12 }]}>
+              <AnimatedCountText
+                value={840}
+                suffix="+"
+                style={{ fontSize: 16, fontWeight: '800', color: palette.secondary }}
+              />
+              <Text style={{ fontSize: 11, color: palette.textMuted, marginTop: 2 }}>Completed</Text>
+            </View>
+          </FadeSlideIn>
         </View>
 
         {/* Quick Navigation Directory */}
@@ -161,41 +198,53 @@ export default function WelcomeScreen() {
           <Text style={[styles.sectionTitle, { color: palette.text }]}>Explore Ecosystem</Text>
         </View>
         <View style={styles.gridTwo}>
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.push('/(public)/projects')}
-            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+            scaleTo={0.96}
+            style={{ width: '48%' }}
           >
-            <Badge label="Marketplace" tone="primary" />
-            <Text style={[styles.tileTitle, { color: palette.text }]}>Browse Open Projects</Text>
-            <Text style={{ fontSize: 12, color: palette.textMuted }}>{jobs.length} live roles available</Text>
-          </TouchableOpacity>
+            <View style={[styles.navTile, { width: '100%', backgroundColor: palette.card, borderColor: palette.border }]}>
+              <Badge label="Marketplace" tone="primary" />
+              <Text style={[styles.tileTitle, { color: palette.text }]}>Browse Open Projects</Text>
+              <Text style={{ fontSize: 12, color: palette.textMuted }}>{jobs.length} live roles available</Text>
+            </View>
+          </PressableScale>
 
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.push('/(public)/freelancers')}
-            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+            scaleTo={0.96}
+            style={{ width: '48%' }}
           >
-            <Badge label="Talent" tone="secondary" />
-            <Text style={[styles.tileTitle, { color: palette.text }]}>Find Specialists</Text>
-            <Text style={{ fontSize: 12, color: palette.textMuted }}>{freelancers.length} verified profiles</Text>
-          </TouchableOpacity>
+            <View style={[styles.navTile, { width: '100%', backgroundColor: palette.card, borderColor: palette.border }]}>
+              <Badge label="Talent" tone="secondary" />
+              <Text style={[styles.tileTitle, { color: palette.text }]}>Find Specialists</Text>
+              <Text style={{ fontSize: 12, color: palette.textMuted }}>{freelancers.length} verified profiles</Text>
+            </View>
+          </PressableScale>
 
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.push('/(public)/info?tab=how')}
-            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+            scaleTo={0.96}
+            style={{ width: '48%' }}
           >
-            <Badge label="Workflow" tone="success" />
-            <Text style={[styles.tileTitle, { color: palette.text }]}>How It Works</Text>
-            <Text style={{ fontSize: 12, color: palette.textMuted }}>Escrow & AI matching guide</Text>
-          </TouchableOpacity>
+            <View style={[styles.navTile, { width: '100%', backgroundColor: palette.card, borderColor: palette.border }]}>
+              <Badge label="Workflow" tone="success" />
+              <Text style={[styles.tileTitle, { color: palette.text }]}>How It Works</Text>
+              <Text style={{ fontSize: 12, color: palette.textMuted }}>Escrow & AI matching guide</Text>
+            </View>
+          </PressableScale>
 
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.push('/(public)/info?tab=faq')}
-            style={[styles.navTile, { backgroundColor: palette.card, borderColor: palette.border }]}
+            scaleTo={0.96}
+            style={{ width: '48%' }}
           >
-            <Badge label="Support" tone="warning" />
-            <Text style={[styles.tileTitle, { color: palette.text }]}>About &amp; FAQ</Text>
-            <Text style={{ fontSize: 12, color: palette.textMuted }}>Team, security &amp; answers</Text>
-          </TouchableOpacity>
+            <View style={[styles.navTile, { width: '100%', backgroundColor: palette.card, borderColor: palette.border }]}>
+              <Badge label="Support" tone="warning" />
+              <Text style={[styles.tileTitle, { color: palette.text }]}>About &amp; FAQ</Text>
+              <Text style={{ fontSize: 12, color: palette.textMuted }}>Team, security &amp; answers</Text>
+            </View>
+          </PressableScale>
         </View>
 
         {/* Role Portal Shortcuts */}
@@ -233,6 +282,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoImage: {
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+  },
   logoBadge: {
     width: 34,
     height: 34,

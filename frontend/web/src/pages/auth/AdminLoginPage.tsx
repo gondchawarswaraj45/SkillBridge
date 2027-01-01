@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { useApp } from '@/context/AppContext';
 import { usePlatform } from '@/context/PlatformContext';
+import brandMark from '@/assets/skillbridge-mark.png';
 
 export const AdminLoginPage: React.FC = () => {
   const [identifier, setIdentifier] = useState('');
@@ -54,9 +55,11 @@ export const AdminLoginPage: React.FC = () => {
       <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base">
-              SB
-            </div>
+            <img
+              src={brandMark}
+              alt="SkillBridge logo"
+              className="w-9 h-9 rounded-xl object-cover ring-1 ring-amber-500/40"
+            />
             <div>
               <p className="font-extrabold text-base tracking-tight text-white leading-none">
                 Skill<span className="text-amber-400">Bridge</span>

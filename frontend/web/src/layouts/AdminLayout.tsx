@@ -43,6 +43,7 @@ import { useAuth } from '@/context/AuthContext';
 import { usePlatform } from '@/context/PlatformContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/utils/cn';
+import brandMark from '@/assets/skillbridge-mark.png';
 
 interface AdminNavItem {
   label: string;
@@ -121,9 +122,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     <div className="flex flex-col h-full bg-slate-900 text-slate-100">
       <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800 shrink-0">
         <Link to="/admin/dashboard" onClick={onNav} className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow-soft-sm shrink-0">
-            SB
-          </div>
+          <img
+            src={brandMark}
+            alt="SkillBridge logo"
+            className="w-8 h-8 rounded-xl object-cover shadow-soft-sm shrink-0 ring-1 ring-amber-500/40"
+          />
           <div className="min-w-0">
             <span className="font-extrabold text-sm tracking-tight text-white block">SkillBridge</span>
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
@@ -193,8 +196,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       {/* Mobile Three-Dash Overlay Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl animate-fadeIn">
+          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm animate-fadeInBackdrop" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl animate-slideInLeft">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
@@ -235,7 +238,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         </div>
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-8">
-          <div className="max-w-7xl mx-auto space-y-8">{children || <Outlet />}</div>
+          <div key={location.pathname} className="max-w-7xl mx-auto space-y-8 animate-pageEnter">
+            {children || <Outlet />}
+          </div>
         </main>
       </div>
     </div>

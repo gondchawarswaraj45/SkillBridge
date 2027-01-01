@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Instagram, Heart } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import brandLogo from '@/assets/skillbridge-logo.png';
 
 export const Footer: React.FC = () => {
   const { t } = useTranslation();
@@ -11,13 +12,12 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-8">
           {/* Brand Summary */}
           <div className="col-span-2 lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-brand-500 flex items-center justify-center text-white font-bold text-sm shadow-soft-sm">
-                SB
-              </div>
-              <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
-                Skill<span className="text-brand-500">Bridge</span>
-              </span>
+            <Link to="/" className="inline-flex items-center group">
+              <img
+                src={brandLogo}
+                alt="SkillBridge — Freelance Marketplace"
+                className="h-11 w-auto rounded-xl shadow-soft-sm transition-transform duration-200 group-hover:scale-[1.02]"
+              />
             </Link>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
               Where Skills Meet Opportunities. Complete AI-powered freelancing ecosystem with

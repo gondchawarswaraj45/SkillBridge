@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useToast } from '@/context/ToastContext';
+import brandMark from '@/assets/skillbridge-mark.png';
 
 export interface OnboardingStepDef {
   step: number;
@@ -68,9 +69,11 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
           <div className="flex items-center gap-3">
             <BackButton />
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-brand-500 text-white font-extrabold text-sm flex items-center justify-center shadow-soft-sm">
-                SB
-              </div>
+              <img
+                src={brandMark}
+                alt="SkillBridge logo"
+                className="w-8 h-8 rounded-xl object-cover shadow-soft-sm"
+              />
               <span className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
                 Skill<span className="text-brand-500">Bridge</span>
               </span>

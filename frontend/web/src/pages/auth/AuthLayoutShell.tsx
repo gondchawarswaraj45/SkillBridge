@@ -4,6 +4,7 @@ import { Sparkles, Shield } from 'lucide-react';
 import { Navbar } from '@/components/common/Navbar';
 import { BackButton } from '@/components/common/BackButton';
 import heroImage from '@/assets/hero-banner.jpg';
+import brandMark from '@/assets/skillbridge-mark.png';
 
 interface AuthLayoutShellProps {
   children: React.ReactNode;
@@ -40,9 +41,11 @@ export const AuthLayoutShell: React.FC<AuthLayoutShellProps> = ({
               <div className="flex items-center gap-3">
                 <BackButton />
                 <Link to="/" className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-soft-sm">
-                    SB
-                  </div>
+                  <img
+                    src={brandMark}
+                    alt="SkillBridge logo"
+                    className="w-9 h-9 rounded-xl object-cover shadow-soft-sm ring-1 ring-amber-500/40"
+                  />
                   <span className="font-extrabold text-xl tracking-tight hidden sm:inline text-white">
                     Skill<span className="text-amber-400">Bridge</span>
                   </span>

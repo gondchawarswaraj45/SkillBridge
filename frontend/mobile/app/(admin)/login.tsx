@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   Alert,
@@ -43,9 +44,11 @@ export default function AdminMobileLoginScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.card}>
           <View style={styles.headerRow}>
-            <View style={styles.logoBadge}>
-              <Text style={styles.logoText}>SB</Text>
-            </View>
+            <Image
+              source={require('../../assets/skillbridge-mark.png')}
+              style={styles.logoImage}
+              resizeMode="cover"
+            />
             <View>
               <Text style={styles.brandText}>SkillBridge Admin</Text>
               <Text style={styles.subBrandText}>Restricted Governance Console</Text>
@@ -118,6 +121,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: ADMIN_THEME.border,
     paddingBottom: 14,
+  },
+  logoImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
   },
   logoBadge: {
     width: 38,

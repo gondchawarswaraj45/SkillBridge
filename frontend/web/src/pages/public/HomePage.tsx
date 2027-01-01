@@ -35,6 +35,8 @@ import { FreelancerCard } from '@/components/marketplace/FreelancerCard';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
+import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 import { useApp } from '@/context/AppContext';
 import { usePlatform } from '@/context/PlatformContext';
 import { useToast } from '@/context/ToastContext';
@@ -128,22 +130,22 @@ export const HomePage: React.FC = () => {
   const stats = [
     {
       label: t('stats.registeredFreelancers'),
-      value: `${(freelancers.length + usersList.filter((u) => u.role === 'FREELANCER').length + 1480).toLocaleString()}+`,
+      rawValue: freelancers.length + usersList.filter((u) => u.role === 'FREELANCER').length + 1480,
       icon: <Users className="w-5 h-5 text-brand-500" />,
     },
     {
       label: t('stats.completedProjects'),
-      value: `${(completedContractsCount + 840).toLocaleString()}+`,
+      rawValue: completedContractsCount + 840,
       icon: <CheckCircle2 className="w-5 h-5 text-emerald-500" />,
     },
     {
       label: t('stats.activeClients'),
-      value: `${(usersList.filter((u) => u.role === 'CLIENT').length + 620).toLocaleString()}+`,
+      rawValue: usersList.filter((u) => u.role === 'CLIENT').length + 620,
       icon: <BarChart3 className="w-5 h-5 text-accent-500" />,
     },
     {
       label: t('stats.totalLiveProjects'),
-      value: `${jobs.length + 310}+`,
+      rawValue: jobs.length + 310,
       icon: <Briefcase className="w-5 h-5 text-indigo-500" />,
     },
   ];
@@ -182,28 +184,37 @@ export const HomePage: React.FC = () => {
     <PublicLayout>
       {/* Section B: Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-24 bg-gradient-to-b from-brand-50/70 via-surface-bg to-surface-bg dark:from-slate-900/50 dark:via-dark-bg dark:to-dark-bg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Ambient animated gradient orbs */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-400/20 dark:bg-brand-500/15 blur-3xl animate-blob"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-12 -right-24 w-80 h-80 rounded-full bg-accent-400/20 dark:bg-accent-500/15 blur-3xl animate-blob stagger-4"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <Link to="/ai-features" className="inline-block">
+              <Link to="/ai-features" className="inline-block animate-slideUp">
                 <Badge variant="primary" size="md">
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5" /> {t('hero.badge')}
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5 animate-pulse" /> {t('hero.badge')}
                 </Badge>
               </Link>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1] animate-slideUp stagger-1">
                 {t('hero.titleStart')}{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 via-indigo-500 to-accent-500">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 via-accent-500 to-indigo-500 animate-gradient">
                   {t('hero.titleHighlight')}
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-slideUp stagger-2">
                 {t('hero.subtitle')}
               </p>
 
               {/* 4 Primary CTAs */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 animate-slideUp stagger-3">
                 <Link to="/register?role=freelancer">
                   <Button size="lg" className="font-bold">
                     {t('hero.findWork')} <ArrowRight className="w-4 h-4" />
@@ -227,17 +238,17 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Scoped Hero Search Bar */}
-              <div className="pt-2">
+              <div className="pt-2 animate-slideUp stagger-4">
                 <SearchBar placeholder={t('hero.searchPlaceholder')} />
               </div>
             </div>
 
-            <div className="lg:col-span-5 space-y-4">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-soft-lg">
+            <div className="lg:col-span-5 space-y-4 animate-slideUp stagger-3">
+              <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-soft-lg animate-float animate-glow">
                 <img
                   src={heroImage}
                   alt="SkillBridge AI Freelancing Collaboration"
-                  className="w-full h-72 sm:h-80 object-cover"
+                  className="w-full h-72 sm:h-80 object-cover transition-transform duration-700 hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent p-6 flex flex-col justify-end text-white">
                   <div className="flex items-center justify-between gap-3">
@@ -256,16 +267,20 @@ export const HomePage: React.FC = () => {
 
           {/* Section J: Statistics Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {stats.map((stat) => (
-              <Card key={stat.label} className="p-5 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                  {stat.icon}
-                </div>
-                <div>
-                  <p className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">{stat.value}</p>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                </div>
-              </Card>
+            {stats.map((stat, idx) => (
+              <Reveal key={stat.label} delay={idx * 70} direction="up">
+                <Card hoverEffect className="p-5 flex items-center gap-4">
+                  <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                    {stat.icon}
+                  </div>
+                  <div>
+                    <p className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                      <AnimatedCounter value={stat.rawValue} suffix="+" />
+                    </p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
+                  </div>
+                </Card>
+              </Reveal>
             ))}
           </div>
         </div>

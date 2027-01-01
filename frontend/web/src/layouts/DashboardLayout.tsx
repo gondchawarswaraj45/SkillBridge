@@ -40,6 +40,7 @@ import { useAuth } from '@/context/AuthContext';
 import { usePlatform } from '@/context/PlatformContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/utils/cn';
+import brandMark from '@/assets/skillbridge-mark.png';
 
 interface DashboardLayoutProps {
   role?: 'freelancer' | 'client' | 'admin';
@@ -390,9 +391,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" onClick={onNavigate} className="flex items-center gap-2 group min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-sm shadow-soft-sm shrink-0">
-              SB
-            </div>
+            <img
+              src={brandMark}
+              alt="SkillBridge logo"
+              className="w-8 h-8 rounded-xl object-cover shadow-soft-sm shrink-0 transition-transform duration-200 group-hover:scale-105"
+            />
             <div className="min-w-0">
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-none">
                 Skill<span className="text-brand-500">Bridge</span>
@@ -453,10 +456,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               to={item.href}
               onClick={onNavigate}
               className={cn(
-                'flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all',
+                'flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200',
                 active
                   ? 'bg-brand-500 text-white shadow-soft-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 hover:translate-x-0.5'
               )}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -541,10 +544,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm animate-fadeInBackdrop"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl animate-fadeIn">
+          <aside className="relative z-10 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl animate-slideInLeft">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
@@ -583,7 +586,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-8">
-          <div className="max-w-7xl mx-auto space-y-8">{children || <Outlet />}</div>
+          <div key={location.pathname} className="max-w-7xl mx-auto space-y-8 animate-pageEnter">
+            {children || <Outlet />}
+          </div>
         </main>
       </div>
     </div>

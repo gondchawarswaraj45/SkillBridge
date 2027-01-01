@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import { translate } from '@skillbridge/shared';
 import { BADGE_SOFT_COLORS } from '../constants/theme';
 import { useMobileApp } from '../context/MobileAppContext';
+import { FadeSlideIn, PressableScale } from './Motion';
 
 export const ScreenContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { palette } = useMobileApp();
@@ -82,12 +83,14 @@ export const AppHeader: React.FC<{
   );
 };
 
-export const Card: React.FC<{ children: React.ReactNode; style?: ViewStyle }> = ({
-  children,
-  style,
-}) => {
+export const Card: React.FC<{
+  children: React.ReactNode;
+  style?: ViewStyle;
+  animated?: boolean;
+  delay?: number;
+}> = ({ children, style, animated = false, delay = 0 }) => {
   const { palette } = useMobileApp();
-  return (
+  const content = (
     <View
       style={[
         styles.card,
@@ -101,6 +104,7 @@ export const Card: React.FC<{ children: React.ReactNode; style?: ViewStyle }> = 
       {children}
     </View>
   );
+  return animated ? <FadeSlideIn delay={delay}>{content}</FadeSlideIn> : content;
 };
 
 export type BadgeTone = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'neutral';
@@ -151,10 +155,10 @@ export const PrimaryButton: React.FC<{
   const fg = variant === 'outline' ? palette.text : '#FFFFFF';
 
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.82}
+      scaleTo={0.96}
       style={[
         styles.button,
         {
@@ -166,9 +170,11 @@ export const PrimaryButton: React.FC<{
         style,
       ]}
     >
-      {loading ? <ActivityIndicator size="small" color={fg} /> : null}
-      <Text style={[styles.buttonText, { color: fg, marginLeft: loading ? 8 : 0 }]}>{label}</Text>
-    </TouchableOpacity>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+        {loading ? <ActivityIndicator size="small" color={fg} /> : null}
+        <Text style={[styles.buttonText, { color: fg, marginLeft: loading ? 8 : 0 }]}>{label}</Text>
+      </View>
+    </PressableScale>
   );
 };
 
@@ -179,9 +185,9 @@ export const FilterChip: React.FC<{
 }> = ({ label, active, onPress }) => {
   const { palette } = useMobileApp();
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
-      activeOpacity={0.8}
+      scaleTo={0.94}
       style={[
         styles.chip,
         {
@@ -193,29 +199,32 @@ export const FilterChip: React.FC<{
       <Text style={{ fontSize: 12, fontWeight: '700', color: active ? '#FFFFFF' : palette.textMuted }}>
         {label}
       </Text>
-    </TouchableOpacity>
+    </PressableScale>
   );
 };
 
-export const StatTile: React.FC<{ label: string; value: string | number; accent?: string }> = ({
-  label,
-  value,
-  accent,
-}) => {
+export const StatTile: React.FC<{
+  label: string;
+  value: string | number;
+  accent?: string;
+  delay?: number;
+}> = ({ label, value, accent, delay = 0 }) => {
   const { palette } = useMobileApp();
   return (
-    <View
-      style={[
-        styles.statTile,
-        {
-          backgroundColor: palette.card,
-          borderColor: palette.border,
-        },
-      ]}
-    >
-      <Text style={[styles.statVal, { color: accent || palette.text }]}>{value}</Text>
-      <Text style={[styles.statLbl, { color: palette.textMuted }]}>{label}</Text>
-    </View>
+    <FadeSlideIn delay={delay} style={{ flex: 1 }}>
+      <View
+        style={[
+          styles.statTile,
+          {
+            backgroundColor: palette.card,
+            borderColor: palette.border,
+          },
+        ]}
+      >
+        <Text style={[styles.statVal, { color: accent || palette.text }]}>{value}</Text>
+        <Text style={[styles.statLbl, { color: palette.textMuted }]}>{label}</Text>
+      </View>
+    </FadeSlideIn>
   );
 };
 
